@@ -1,0 +1,2263 @@
+﻿@model Models.CallPickupModel
+@using Newtonsoft.Json;
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Call Pickup List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="modern-container">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="header-content">
+            <div class="header-icon">
+                <i class="fas fa-clipboard-list"></i>
+            </div>
+            <div class="header-text">
+                <h1 class="page-title">Ticket Management</h1>
+                <p class="page-subtitle">Manage pickup requests and courier assignments</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Card -->
+    <div class="modern-card card">
+        <div class="card-body-custom card-body">
+
+            <div class="content-wrapper row">
+
+                <!-- Left Section: Filters -->
+                <div class="filters-section col-md-8">
+
+                    <!-- Filter Section -->
+                    <div class="filter-section">
+                        <div class="filter-header">
+                            <i class="fas fa-filter"></i>
+                            <span>Filter Options</span>
+                        </div>
+                        <div class="filter-content">
+
+                            <!-- Row 1: City, From Date, To Date -->
+                            <div class="filter-row row">
+                                <div class="form-group-modern form-group col-md-4">
+                                    <label class="form-label-modern">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        City
+                                    </label>
+                                    @Html.DropDownListFor(x => Model.req_city_id,
+                                    new SelectList(Model.CityList, "CityId", "CityNameWithID"),
+                                                                        new { @id = "ddlCity", @Class = "form-control form-control-modern", @style = "width:100%" })
+                                </div>
+
+                                <div class="form-group-modern form-group col-md-3">
+                                    <label class="form-label-modern">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        From Date
+                                    </label>
+                                    @Html.TextBox("fromDate", null,
+                                                                        new { @id = "txtFromDate", @class = "mydatepicker form-control form-control-modern" })
+                                </div>
+
+                                <div class="form-group-modern form-group col-md-3">
+                                    <label class="form-label-modern">
+                                        <i class="fas fa-calendar-check"></i>
+                                        To Date
+                                    </label>
+                                    @Html.TextBox("toDate", null,
+                                                                        new { @id = "txtToDate", @class = "mydatepicker form-control form-control-modern" })
+                                </div>
+                            </div>
+
+                            <!-- Row 2: Location, Status, Pickup Type, View Button -->
+                            <div class="filter-row row">
+                                <div class="form-group-modern form-group col-md-4">
+                                    <label class="form-label-modern">
+                                        <i class="fas fa-location-dot"></i>
+                                        Location
+                                    </label>
+                                    @Html.DropDownListFor(x => Model.CourierLocationID,
+                                                                        Enumerable.Empty<SelectListItem>(), "All",
+                                                                        new { @id = "ddlLocation", @Class = "form-control form-control-modern", @style = "width:100%" })
+                                </div>
+
+                                <div class="form-group-modern form-group col-md-3">
+                                    <label class="form-label-modern">
+                                        <i class="fas fa-info-circle"></i>
+                                        Status
+                                    </label>
+                                    @Html.DropDownListFor(x => Model.current_status,
+                                                                        new SelectList(Model.statusList, "id", "name"),
+                                                                        new { @id = "ddlStatus", @Class = "form-control form-control-modern", @style = "width:100%" })
+                                </div>
+
+                                <div class="form-group-modern form-group col-md-3">
+                                    <label class="form-label-modern">
+                                        <i class="fas fa-box"></i>
+                                        Pickup Type
+                                    </label>
+                                    @Html.DropDownListFor(x => Model.pickup_type_id,
+                                                                        new SelectList(Model.PickupTypeList, "id", "name"),
+                                                                        new { @id = "ddlPickupType", @Class = "form-control form-control-modern", @style = "width:100%" })
+                                </div>
+
+                            </div>
+                            <!-- View Button -->
+                            <div class="filter-actions">
+                                <button type="button" class="btn btn-primary btn-view mt-4" id="btnView">
+                                    <i class="fas fa-eye"></i>
+                                    View
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Excel Upload Section -->
+                    <div class="upload-section-wrapper">
+                        <div class="upload-card-modern">
+                            <div class="upload-header-modern">
+                                <div class="upload-header-icon">
+                                    <i class="fas fa-file-excel"></i>
+                                </div>
+                                <div class="upload-header-text">
+                                    <h5 class="upload-title-modern">Upload Excel to Update Records</h5>
+                                    <p class="upload-subtitle">Upload .xlsx or .xls files to bulk update ticket information</p>
+                                </div>
+                            </div>
+                            <div class="upload-body-modern">
+                                <div class="upload-content-grid">
+                                    <div class="file-input-wrapper">
+                                        <label for="fileUploadExcel" class="file-label-custom">
+                                            <i class="fas fa-cloud-upload-alt"></i>
+                                            <span class="file-label-text">Choose Excel File</span>
+                                            <span class="file-name-display" id="fileNameDisplay">No file selected</span>
+                                        </label>
+                                        <input type="file" id="fileUploadExcel" accept=".xlsx,.xls" class="form-control file-input-hidden" />
+                                    </div>
+                                    <div class="upload-button-wrapper">
+                                        <button type="button" class="btn btn-success btn-upload-modern" id="btnUploadExcel">
+                                            <i class="fa fa-upload"></i>
+                                            <span>Upload & Update</span>
+                                        </button>
+                                    </div>
+                                    <div class="upload-status-wrapper">
+                                        <span id="uploadStatus" class="upload-status-modern"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Right Section: Performance Summary -->
+                <div class="performance-section col-sm-4">
+                    <div class="performance-card">
+
+                        <div class="ps_header performance-header">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Performance Summary</span>
+                        </div>
+
+                        <div class="psBackground performance-body">
+
+                            <!-- Row 1: Leopards Stats -->
+                            <div class="stat-row-wrapper">
+                                <div class="col-sm-2 psImage stat-icon">
+                                    <img src="~/Assets/Icons/PSummary/2.PNG" width="35" height="30" data-toggle='tooltip' data-placement='top' title='Leopards'>
+                                </div>
+                                <div class="col-sm-3 psDivs stat-item">
+                                    <div class="psLabels stat-label" data-toggle='tooltip' data-placement='top' title='Un-Assigned'>Un-Assigned</div>
+                                    <div id="lblTUnAssigned" class="psValue stat-value" style="color: #e21e1e;">0</div>
+                                </div>
+                                <div class="col-sm-3 psDivs stat-item">
+                                    <div class="psLabels stat-label" data-toggle='tooltip' data-placement='top' title='Assigned To Leopards'>Assigned</div>
+                                    <div id="lblTAssigned" class="psValue stat-value" style="color: #e21e1e;">0</div>
+                                </div>
+                                <div class="col-sm-3 psDivs stat-item">
+                                    <div class="psLabels stat-label" data-toggle='tooltip' data-placement='top' title='Total Leopards'>Total</div>
+                                    <div id="lblTotal" class="psValue stat-value">0</div>
+                                </div>
+                                <div style="clear:both"></div>
+                            </div>
+
+                            <!-- Row 2: Runsheet Stats -->
+                            <div class="stat-row-wrapper">
+                                <div class="col-sm-2 psImage stat-icon">
+                                    <img src="~/Assets/Icons/PSummary/4.PNG" width="35" height="30" data-toggle='tooltip' data-placement='top' title='Runsheet'>
+                                </div>
+                                <div class="col-sm-3 psDivs stat-item" style="min-height:39px" data-toggle='tooltip' data-placement='top' title=''>
+                                    <div class="psLabels stat-label" data-toggle='tooltip' data-placement='top' title='Not 100% Entered'>Rejected</div>
+                                    <div id="lblRejected" class="psValue stat-value" style="color: #e21e1e">0</div>
+                                </div>
+                                <div class="col-sm-3 psDivs stat-item" data-toggle='tooltip' data-placement='top' title='Pending Sheets'>
+                                    <div class="psLabels stat-label">Accepted</div>
+                                    <div id="lblAccepted1" class="psValue stat-value" style="color: #e21e1e;">0</div>
+                                </div>
+                                <div class="col-sm-3 psDivs stat-item">
+                                    <div class="psLabels stat-label" data-toggle='tooltip' data-placement='top' title='Assigned To Leopards'>Assigned</div>
+                                    <div id="lblAssigned" class="psValue stat-value" style="color: #e21e1e;">0</div>
+                                </div>
+                                <div style="clear:both"></div>
+                            </div>
+
+                            <!-- Row 3: Packets Stats -->
+                            <div class="stat-row-wrapper">
+                                <div class="col-sm-2 psImage stat-icon" style="padding-top:8px">
+                                    <img src="~/Assets/Icons/PSummary/5.PNG" width="33" height="24" data-toggle='tooltip' data-placement='top' title='Packets'>
+                                </div>
+                                <div class="col-sm-3 psDivs stat-item">
+                                    <div class="psLabels stat-label" data-toggle='tooltip' data-placement='top' title='Failed'>Failed</div>
+                                    <div id="lblFailed" class="psValue stat-value" style="color: #4caf50">0</div>
+                                </div>
+                                <div class="col-sm-3 psDivs stat-item">
+                                    <div class="psLabels stat-label" data-toggle='tooltip' data-placement='top' title='Attempted'>Attempted</div>
+                                    <div id="lblAttempted1" class="psValue stat-value" style="color: #e21e1e;">0</div>
+                                </div>
+                                <div class="col-sm-3 psDivs stat-item" data-toggle='tooltip' data-placement='top' title='Accepted'>
+                                    <div class="psLabels stat-label">Accepted</div>
+                                    <div id="lblAccepted2" class="psValue stat-value" style="color: #e21e1e;">0</div>
+                                </div>
+                                <div style="clear:both"></div>
+                            </div>
+
+                            <!-- Row 4: Pickup Stats -->
+                            <div class="stat-row-wrapper">
+                                <div class="col-sm-2 psImage stat-icon" style="padding-top:8px">
+                                    <img src="~/Assets/Icons/PSummary/1.PNG" width="33" height="24" data-toggle='tooltip' data-placement='top' title='Packets'>
+                                </div>
+                                <div class="col-sm-3 psDivs stat-item">
+                                    <div class="psLabels stat-label" data-toggle='tooltip' data-placement='top' title='Null_Pickup'>Null Pickup</div>
+                                    <div id="lblNullPickup" class="psValue stat-value" style="color: #4caf50">0</div>
+                                </div>
+                                <div class="col-sm-3 psDivs stat-item" data-toggle='tooltip' data-placement='top' title='Picked'>
+                                    <div class="psLabels stat-label">Picked</div>
+                                    <div id="lblPicked" class="psValue stat-value" style="color: #e21e1e;">0</div>
+                                </div>
+                                <div class="col-sm-3 psDivs stat-item">
+                                    <div class="psLabels stat-label" data-toggle='tooltip' data-placement='top' title='Attempted'>Attempted</div>
+                                    <div id="lblAttempted2" class="psValue stat-value" style="color: #e21e1e;">0</div>
+                                </div>
+                                <div style="clear:both"></div>
+                            </div>
+
+                        </div>
+
+                        <div class="ps_footer performance-footer">
+                            <i class="fas fa-truck"></i>
+                            <span id="lblInProgressLeopard">In Progress Leopards : 0</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Table Section -->
+            <div class="table-section">
+                <br />
+                <div class="row">
+                    <div class="col-12">
+                        <div class="table-responsive overflow-auto">
+                            <table id="dtAssignToCourier" class="table table-bordered modern-table display nowrap"
+                                   style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th>TicketID</th>
+                                        <th>LocationName</th>
+                                        <th>ClientID</th>
+                                        <th style="width:200px;">Client</th>
+                                        <th>Contact Person</th>
+                                        <th>Contact P.Cell</th>
+                                        <th style="width:180px;">Address</th>
+                                        <th>Ship Type</th>
+                                        <th>Vehicle Type</th>
+                                        <th>Start Time</th>
+                                        <th>End Time</th>
+                                        <th>StatusID</th>
+                                        <th style="width:140px;">Status</th>
+                                        <th>Reason</th>
+                                        <th>CourierID</th>
+                                        <th style="width:150px;">Leopard</th>
+                                        <th>Color</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Assign Modal -->
+<div class="modal fade" id="AssignModal" tabindex="-1" aria-labelledby="AssignModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modern-modal">
+            <div class="modal-header modal-header-modern">
+                <h5 class="modal-title modal-title-modern" id="AssignModalLabel">
+                    <i class="fas fa-user-plus"></i>
+                    Assign Leopard
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body modal-body-modern">
+                <div class="mb-3 form-group-modern">
+                    <label for="ddlLeopards" class="col-form-label form-label-modern">
+                        <i class="fas fa-user"></i>
+                        Leopard:
+                    </label>
+                    <select id="ddlLeopards" class="form-control form-control-modern"></select>
+                </div>
+            </div>
+            <div class="modal-footer modal-footer-modern">
+                <button type="button" id="btnModalClose" class="btn btn-secondary btn-secondary-modern" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i>
+                    Close
+                </button>
+                <button type="button" id="btnModalAssign" class="btn btn-primary btn-primary-modern">
+                    <i class="fas fa-check"></i>
+                    Assign
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Status Modal -->
+<div class="modal fade" id="ChangeStatusModal" tabindex="-1" aria-labelledby="ChangeStatusModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content modern-modal">
+            <div class="modal-header modal-header-modern">
+                <h5 class="modal-title modal-title-modern">
+                    <i class="fas fa-sync-alt"></i>
+                    Assign Status
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body modal-body-modern">
+                <div class="mb-3 form-group-modern">
+                    <label for="ddlStatusModal" class="col-form-label form-label-modern">
+                        <i class="fas fa-info-circle"></i>
+                        Status:
+                    </label>
+                    @Html.DropDownList("ddlStatusModal",
+                                        new SelectList(Model.statusList, "id", "name"),
+                                        new { @Class = "form-control form-control-modern", @style = "width:100%" })
+                </div>
+            </div>
+            <div class="modal-footer modal-footer-modern">
+                <button type="button" id="btnModalStatusClose" class="btn btn-secondary btn-secondary-modern" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i>
+                    Close
+                </button>
+                <button type="button" id="btnModalStatusAssign" class="btn btn-primary btn-primary-modern">
+                    <i class="fas fa-check"></i>
+                    Assign
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View Log Modal -->
+<div class="modal fade" id="ViewLogModal" tabindex="-1" aria-labelledby="ViewLogLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content modern-modal">
+            <div class="modal-header modal-header-modern">
+                <h5 id="modalHeading" class="modal-title modal-title-modern">
+                    <i class="fas fa-history"></i>
+                    Ticket Log
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body modal-body-modern">
+                <div class="table-responsive-modern">
+                    <table id="tblTicketLog" class="table table-bordered modern-table">
+                        <thead>
+                            <tr>
+                                <th>Courier</th>
+                                <th>start_time</th>
+                                <th>end_time</th>
+                                <th>ActivityDate</th>
+                                <th>ActivityTime</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer modal-footer-modern">
+                <button type="button" id="btnModalViewLogClose" class="btn btn-secondary btn-secondary-modern" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i>
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* ============================================
+           Container & Reset
+        ============================================ */
+    .modern-container {
+        padding: 25px;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        min-height: 100vh;
+        max-width: 100%; /* Full width */
+        width: 100%; /* Full width */
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    /* ============================================
+           Page Header
+        ============================================ */
+    .page-header {
+        background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #FFC107 0%, transparent 70%);
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+    .header-content {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .header-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #FFC107 0%, #FFD54F 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        color: #000;
+        box-shadow: 0 4px 15px rgba(255, 193, 7, 0.4);
+    }
+
+    .header-text {
+        flex: 1;
+    }
+
+    .page-title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #FFC107;
+        margin: 0;
+        letter-spacing: -0.5px;
+    }
+
+    .page-subtitle {
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.7);
+        margin: 5px 0 0 0;
+    }
+
+    /* ============================================
+           Modern Card
+        ============================================ */
+    .modern-card {
+        background: #ffffff;
+        border-radius: 15px;
+        box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+        overflow: visible;
+        transition: all 0.3s ease;
+        width: 100%; /* Added */
+        max-width: 100%; /* Added */
+    }
+
+    .card-body-custom {
+        padding: 0;
+    }
+
+    /* ============================================
+           Content Wrapper
+        ============================================ */
+    .content-wrapper {
+        border-bottom: 2px solid #e9ecef;
+        margin: 0;
+        max-width: 100%;
+    }
+
+    .filters-section {
+        border-right: 2px solid #e9ecef;
+        padding: 0;
+    }
+
+    /* ============================================
+           Filter Section
+        ============================================ */
+    .filter-section {
+        background: #f8f9fa;
+        margin-bottom: 0;
+    }
+
+    .filter-header {
+        padding: 20px 30px;
+        background: linear-gradient(135deg, #FFC107 0%, #FFD54F 100%);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        color: #000;
+        font-size: 16px;
+    }
+
+        .filter-header i {
+            font-size: 18px;
+        }
+
+    .filter-content {
+        padding: 25px 30px;
+    }
+
+    .filter-row {
+        margin-bottom: 15px;
+    }
+
+        .filter-row:last-child {
+            margin-bottom: 0;
+        }
+
+    .form-group-modern {
+        margin-bottom: 0;
+    }
+
+    .form-label-modern {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 8px;
+        font-size: 13px;
+    }
+
+        .form-label-modern i {
+            color: #FFC107;
+            font-size: 15px;
+        }
+
+    .form-control-modern {
+        width: 100%;
+        padding: 10px 14px;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        font-size: 13px;
+        color: #212529;
+        background: #ffffff;
+        transition: all 0.3s ease;
+        font-weight: 500;
+    }
+
+        .form-control-modern:focus {
+            outline: none;
+            border-color: #FFC107;
+            box-shadow: 0 0 0 4px rgba(255, 193, 7, 0.1);
+            background: #fffef5;
+        }
+
+    .btn-view {
+        width: 100%;
+        padding: 11px 20px;
+        background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+        color: #FFC107;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+    }
+
+        .btn-view:hover {
+            background: linear-gradient(135deg, #FFC107 0%, #FFD54F 100%);
+            color: #000;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 193, 7, 0.4);
+        }
+
+    /* ============================================
+           Upload Section
+        ============================================ */
+    .upload-section {
+        padding: 0 15px;
+        margin-bottom: 0 !important;
+    }
+
+    .upload-card {
+        border: none;
+        border-radius: 12px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        background: #ffffff;
+        margin-bottom: 0;
+    }
+
+    .upload-header {
+        padding: 20px !important;
+        background: linear-gradient(135deg, #28a745 0%, #34ce57 100%);
+        border-radius: 12px 12px 0 0;
+    }
+
+    .upload-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        color: #fff;
+        font-size: 16px;
+        margin: 0 0 15px 0;
+    }
+
+        .upload-title i {
+            font-size: 20px;
+        }
+
+    .upload-content {
+        margin: 0;
+    }
+
+    .file-input-modern {
+        padding: 10px 14px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-radius: 10px;
+        font-size: 13px;
+        transition: all 0.3s ease;
+        background: rgba(255, 255, 255, 0.2);
+        color: #fff;
+    }
+
+        .file-input-modern::-webkit-file-upload-button {
+            background: rgba(255, 255, 255, 0.9);
+            color: #28a745;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        .file-input-modern:focus {
+            border-color: #fff;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+        }
+
+    .btn-upload {
+        padding: 10px 20px;
+        background: #fff;
+        color: #28a745;
+        border: 2px solid #fff;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 13px;
+        width: 100%;
+    }
+
+        .btn-upload:hover {
+            background: rgba(255, 255, 255, 0.9);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+    .upload-status {
+        font-weight: 600;
+        font-size: 14px;
+        color: #fff !important;
+    }
+
+    /* ============================================
+           Performance Section
+        ============================================ */
+    .performance-section {
+        background: #f8f9fa;
+        padding: 0;
+    }
+
+    .performance-card {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .ps_header.performance-header {
+        padding: 20px;
+        background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-weight: 700;
+        color: #FFC107;
+        font-size: 15px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        border-radius: 0;
+        margin-bottom: 0;
+    }
+
+    .performance-header i {
+        font-size: 18px;
+    }
+
+    .psBackground.performance-body {
+        flex: 1;
+        padding: 15px;
+        background: #ffffff;
+        border-radius: 0;
+    }
+
+    .stat-row-wrapper {
+        margin-bottom: 12px;
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        border-left: 3px solid #FFC107;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+        .stat-row-wrapper:hover {
+            background: #fffef5;
+            transform: translateX(3px);
+            box-shadow: 0 2px 8px rgba(255, 193, 7, 0.15);
+        }
+
+        .stat-row-wrapper:last-child {
+            margin-bottom: 0;
+        }
+
+    .psImage.stat-icon {
+        position: absolute;
+        width: 40px;
+        text-align: left;
+        padding-left: 5px;
+        padding-top: 5px;
+    }
+
+    .psDivs.stat-item {
+        padding: 3px 0px 0px 0px;
+        background-color: #ffffff;
+        border-radius: 5px;
+        margin: 1px;
+        float: right;
+        width: 24%;
+        text-align: center;
+        min-height: 45px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .psLabels.stat-label {
+        font-size: 10px;
+        font-weight: 600;
+        margin: auto;
+        text-align: center;
+        color: #6c757d;
+        text-transform: uppercase;
+    }
+
+    .psValue.stat-value {
+        font-size: 16px;
+        font-weight: 700;
+        text-align: center;
+    }
+
+    .ps_footer.performance-footer {
+        padding: 15px 20px;
+        background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-weight: 600;
+        color: #FFC107;
+        font-size: 13px;
+        border-radius: 0;
+        margin-bottom: 0;
+    }
+
+    .performance-footer i {
+        font-size: 15px;
+    }
+
+    /* ============================================
+           Table Section
+        ============================================ */
+    .table-section {
+        padding: 20px 30px 30px 30px;
+        width: 100%;
+    }
+
+    .table-responsive-modern {
+        overflow-x: auto;
+        padding: 0;
+    }
+
+    .modern-table {
+        width: 100%;
+        min-width: 1200px; /* Ensure table doesn't shrink too much */
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 13px;
+        margin-bottom: 0;
+    }
+
+        .modern-table thead {
+            display: table-header-group !important;
+            visibility: visible !important;
+        }
+        .modern-table thead tr {
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+                display: table-row !important;
+                visibility: visible !important;
+            }
+        }
+
+        .modern-table thead th {
+            padding: 14px 10px !important;
+            text-align: left;
+            font-weight: 600;
+            color: #FFC107 !important;
+            border: none !important;
+            white-space: nowrap;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        display: table-cell !important;
+        visibility: visible !important;
+        opacity: 1 !important;
+        }
+
+    /* DataTables Specific Fixes */
+    table.dataTable thead th,
+    table.dataTable thead td {
+        display: table-cell !important;
+        visibility: visible !important;
+    }
+
+    table.dataTable.modern-table thead th {
+        padding: 14px 10px !important;
+        text-align: left;
+        font-weight: 600;
+        color: #FFC107 !important;
+        border: none !important;
+        background: transparent !important;
+    }
+
+    #dtAssignToCourier thead {
+        display: table-header-group !important;
+        visibility: visible !important;
+    }
+
+            .modern-table thead th:first-child {
+                border-top-left-radius: 10px;
+                padding-left: 16px !important;
+            }
+
+            .modern-table thead th:last-child {
+                border-top-right-radius: 10px;
+                padding-right: 16px !important;
+            }
+
+        .modern-table tbody tr {
+            background: #ffffff;
+            transition: all 0.3s ease;
+        }
+
+            .modern-table tbody tr:hover {
+                background: #fffef5;
+                box-shadow: 0 2px 8px rgba(255, 193, 7, 0.15);
+            }
+
+        .modern-table tbody td {
+            padding: 12px 10px !important;
+            border-bottom: 1px solid #e9ecef !important;
+            color: #495057;
+            font-weight: 500;
+            font-size: 12px;
+        }
+
+            .modern-table tbody td:first-child {
+                padding-left: 16px !important;
+                font-size: 15px !important;
+                font-weight: 700;
+                color: #000;
+            }
+
+            .modern-table tbody td:last-child {
+                padding-right: 16px !important;
+            }
+
+        .modern-table tbody tr:last-child td {
+            border-bottom: none !important;
+        }
+
+    table.table-bordered.dataTable tbody td:first-child {
+        font-size: 15px !important;
+        font-weight: bold;
+    }
+
+    /* DataTables Button Styling */
+    .dt-buttons {
+        margin-bottom: 15px;
+    }
+
+    .dt-button {
+        background: linear-gradient(135deg, #28a745 0%, #34ce57 100%) !important;
+        color: #fff !important;
+        border: none !important;
+        padding: 10px 20px !important;
+        border-radius: 8px !important;
+        font-weight: 600 !important;
+        font-size: 13px !important;
+        transition: all 0.3s ease !important;
+    }
+
+        .dt-button:hover {
+            transform: translateY(-2px) !important;
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3) !important;
+        }
+
+    /* ============================================
+       DataTables Header Visibility Fix
+    ============================================ */
+    #dtAssignToCourier thead {
+        display: table-header-group !important;
+        visibility: visible !important;
+    }
+
+        #dtAssignToCourier thead tr {
+            display: table-row !important;
+            visibility: visible !important;
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%) !important;
+        }
+
+        #dtAssignToCourier thead th {
+            display: table-cell !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            padding: 14px 10px !important;
+            text-align: left !important;
+            font-weight: 600 !important;
+            color: #FFC107 !important;
+            border: none !important;
+            white-space: nowrap !important;
+            font-size: 12px !important;
+            letter-spacing: 0.5px !important;
+            text-transform: uppercase !important;
+        }
+
+            #dtAssignToCourier thead th:first-child {
+                border-top-left-radius: 10px !important;
+                padding-left: 16px !important;
+            }
+
+            #dtAssignToCourier thead th:last-child {
+                border-top-right-radius: 10px !important;
+                padding-right: 16px !important;
+            }
+
+    /* DataTables Processing Message */
+    .dataTables_processing {
+        background: rgba(0, 0, 0, 0.8) !important;
+        color: #FFC107 !important;
+        border-radius: 10px !important;
+    }
+
+    /* ============================================
+           Modern Modals
+        ============================================ */
+    .modern-modal {
+        border: none;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-header-modern {
+        padding: 20px 25px;
+        background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .modal-title-modern {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 18px;
+        font-weight: 700;
+        color: #FFC107;
+        margin: 0;
+    }
+
+        .modal-title-modern i {
+            font-size: 20px;
+        }
+
+    .modal-body-modern {
+        padding: 30px 25px;
+    }
+
+    .modal-footer-modern {
+        padding: 20px 25px;
+        background: #f8f9fa;
+        border: none;
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+    }
+
+    .btn-primary-modern {
+        padding: 12px 24px;
+        background: linear-gradient(135deg, #FFC107 0%, #FFD54F 100%);
+        color: #000;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+    }
+
+        .btn-primary-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 193, 7, 0.4);
+        }
+
+    .btn-secondary-modern {
+        padding: 12px 24px;
+        background: #6c757d;
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+    }
+
+        .btn-secondary-modern:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+    /* ============================================
+           Original Styles (Preserved)
+        ============================================ */
+    a {
+        color: #FFC107;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+        a:hover {
+            color: #000;
+            text-decoration: none;
+        }
+
+    .lbl {
+        text-align: left;
+        min-width: 50px;
+    }
+
+    #tbl_data tr:nth-child(even) {
+        background-color: rgb(222, 222, 222);
+    }
+
+    .load_gif {
+        width: 30px;
+        height: 30px;
+    }
+
+    /* ============================================
+           Responsive Design
+        ============================================ */
+    @@media (max-width: 1200px) {
+        .modern-container
+
+    {
+        padding: 20px;
+    }
+
+    .content-wrapper {
+        flex-direction: column;
+    }
+
+    .filters-section {
+            flex: 0 0 100% !important;
+            max-width: 100% !important;
+        border-right: none;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+        .performance-section {
+            flex: 0 0 100% !important;
+            max-width: 100% !important;
+        }
+
+    }
+
+    /* Adjust column ratios for more space */
+    @@media (min-width: 992px) {
+        .filters-section
+
+    {
+        flex: 0 0 70% !important;
+        max-width: 70% !important;
+    }
+
+    .performance-section {
+        flex: 0 0 30% !important;
+        max-width: 30% !important;
+    }
+
+    @@media (max-width: 768px) {
+        .modern-container
+
+    {
+        padding: 15px;
+    }
+
+    .page-header {
+        padding: 20px;
+    }
+
+    .header-content {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .page-title {
+        font-size: 24px;
+    }
+
+    .filter-content {
+        padding: 20px;
+    }
+
+    .table-section {
+        padding: 15px;
+    }
+
+    .modern-table {
+        font-size: 12px;
+    }
+
+        .modern-table thead th,
+        .modern-table tbody td {
+            padding: 8px 6px !important;
+        }
+
+    .psDivs.stat-item {
+        min-width: 70px;
+    }
+
+    }
+
+    @@media (max-width: 576px) {
+        .page-title
+
+    {
+        font-size: 20px;
+    }
+
+    .header-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 24px;
+    }
+
+    .psBackground.performance-body {
+        padding: 10px;
+    }
+
+    .stat-row-wrapper {
+        padding: 8px;
+    }
+
+    }
+
+    /* ============================================
+           Animations
+        ============================================ */
+    @@keyframes fadeInUp {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    .modern-card {
+        animation: fadeInUp 0.5s ease;
+    }
+
+    /* DataTables Integration */
+    .dataTables_wrapper .dataTables_length select,
+    .dataTables_wrapper .dataTables_filter input {
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        padding: 8px 12px;
+        transition: all 0.3s ease;
+    }
+
+        .dataTables_wrapper .dataTables_length select:focus,
+        .dataTables_wrapper .dataTables_filter input:focus {
+            outline: none;
+            border-color: #FFC107;
+            box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.1);
+        }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+        border-radius: 6px;
+        margin: 0 3px;
+        border: none !important;
+        background: #f8f9fa !important;
+        color: #212529 !important;
+    }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+            background: #FFC107 !important;
+            color: #000 !important;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%) !important;
+            color: #FFC107 !important;
+        }
+</style>
+
+<style>
+    /* ============================================
+           Upload Section Wrapper
+        ============================================ */
+    .upload-section-wrapper {
+        padding: 0 15px;
+        margin-bottom: 20px;
+    }
+
+    /* ============================================
+           Upload Card Modern
+        ============================================ */
+    .upload-card-modern {
+        background: #ffffff;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        transition: all 0.3s ease;
+        border: 2px solid #e9ecef;
+    }
+
+        .upload-card-modern:hover {
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+            transform: translateY(-2px);
+        }
+
+    /* ============================================
+           Upload Header Modern
+        ============================================ */
+    .upload-header-modern {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        padding: 20px 30px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .upload-header-modern::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+    .upload-header-icon {
+        width: 50px;
+        height: 50px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: #fff;
+        flex-shrink: 0;
+        backdrop-filter: blur(10px);
+        position: relative;
+        z-index: 1;
+    }
+
+    .upload-header-text {
+        flex: 1;
+        position: relative;
+        z-index: 1;
+    }
+
+    .upload-title-modern {
+        font-size: 18px;
+        font-weight: 700;
+        color: #fff;
+        margin: 0;
+        letter-spacing: -0.3px;
+    }
+
+    .upload-subtitle {
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.85);
+        margin: 5px 0 0 0;
+        font-weight: 500;
+    }
+
+    /* ============================================
+           Upload Body Modern
+        ============================================ */
+    .upload-body-modern {
+        padding: 25px 30px;
+        background: #f8f9fa;
+    }
+
+    .upload-content-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        gap: 15px;
+        align-items: center;
+    }
+
+    /* ============================================
+           File Input Wrapper
+        ============================================ */
+    .file-input-wrapper {
+        position: relative;
+    }
+
+    .file-input-hidden {
+        position: absolute;
+        width: 0.1px;
+        height: 0.1px;
+        opacity: 0;
+        overflow: hidden;
+        z-index: -1;
+    }
+
+    .file-label-custom {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: #ffffff;
+        border: 2px dashed #28a745;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        min-height: 100px;
+    }
+
+        .file-label-custom:hover {
+            background: #f0fff4;
+            border-color: #20c997;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.2);
+        }
+
+        .file-label-custom i {
+            font-size: 32px;
+            color: #28a745;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .file-label-custom:hover i {
+            transform: scale(1.1);
+            color: #20c997;
+        }
+
+    .file-label-text {
+        font-size: 14px;
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 5px;
+    }
+
+    .file-name-display {
+        font-size: 12px;
+        color: #6c757d;
+        text-align: center;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        padding: 0 10px;
+    }
+
+    .file-input-hidden:focus + .file-label-custom {
+        outline: 2px solid #28a745;
+        outline-offset: 2px;
+    }
+
+    /* File Selected State */
+    .file-label-custom.file-selected {
+        background: #d4edda;
+        border-color: #28a745;
+        border-style: solid;
+    }
+
+        .file-label-custom.file-selected .file-name-display {
+            color: #155724;
+            font-weight: 600;
+        }
+
+    /* ============================================
+           Upload Button Wrapper
+        ============================================ */
+    .upload-button-wrapper {
+        display: flex;
+        align-items: center;
+    }
+
+    .btn-upload-modern {
+        width: 100%;
+        padding: 15px 20px;
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .btn-upload-modern::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+        }
+
+        .btn-upload-modern:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-upload-modern:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn-upload-modern:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-upload-modern i,
+        .btn-upload-modern span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-upload-modern i {
+            font-size: 16px;
+        }
+
+        /* Disabled State */
+        .btn-upload-modern:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+    /* ============================================
+           Upload Status Wrapper
+        ============================================ */
+    .upload-status-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 40px;
+    }
+
+    .upload-status-modern {
+        font-size: 13px;
+        font-weight: 600;
+        text-align: center;
+        padding: 8px 15px;
+        border-radius: 8px;
+        display: inline-block;
+        animation: fadeIn 0.3s ease;
+    }
+
+        .upload-status-modern.uploading {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .upload-status-modern.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .upload-status-modern.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+    /* ============================================
+           Loading Animation
+        ============================================ */
+    @@keyframes fadeIn {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    @@keyframes rotate {
+        0%
+
+    {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+
+    }
+
+    .upload-status-modern.uploading::before {
+        content: '';
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border: 2px solid #856404;
+        border-top-color: transparent;
+        border-radius: 50%;
+        margin-right: 8px;
+        animation: rotate 0.8s linear infinite;
+    }
+
+    /* ============================================
+           Responsive Design
+        ============================================ */
+    @@media (max-width: 1200px) {
+        .upload-content-grid
+
+    {
+        grid-template-columns: 1.5fr 1fr 1fr;
+        gap: 12px;
+    }
+
+    .file-label-custom {
+        padding: 15px;
+        min-height: 90px;
+    }
+
+    .btn-upload-modern {
+        padding: 12px 16px;
+        font-size: 13px;
+    }
+
+    }
+
+    @@media (max-width: 768px) {
+        .upload-section-wrapper
+
+    {
+        padding: 0 10px;
+    }
+
+    .upload-header-modern {
+        padding: 18px 20px;
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .upload-header-icon {
+        width: 45px;
+        height: 45px;
+        font-size: 22px;
+    }
+
+    .upload-title-modern {
+        font-size: 16px;
+    }
+
+    .upload-subtitle {
+        font-size: 12px;
+    }
+
+    .upload-body-modern {
+        padding: 20px;
+    }
+
+    .upload-content-grid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .file-label-custom {
+        min-height: 110px;
+    }
+
+    .btn-upload-modern {
+        width: 100%;
+    }
+
+    .upload-status-wrapper {
+        justify-content: flex-start;
+    }
+
+    }
+
+    @@media (max-width: 576px) {
+        .upload-header-modern
+
+    {
+        padding: 15px;
+    }
+
+    .upload-body-modern {
+        padding: 15px;
+    }
+
+    .upload-title-modern {
+        font-size: 15px;
+    }
+
+    .file-label-custom {
+        padding: 12px;
+        min-height: 100px;
+    }
+
+        .file-label-custom i {
+            font-size: 28px;
+        }
+
+    .file-label-text {
+        font-size: 13px;
+    }
+
+    .file-name-display {
+        font-size: 11px;
+    }
+
+    .btn-upload-modern {
+        padding: 12px 18px;
+    }
+
+    }
+
+    /* ============================================
+           Print Styles
+        ============================================ */
+    @@media print {
+        .upload-section-wrapper
+
+    {
+        display: none;
+    }
+
+    }
+</style>
+
+
+
+<script>
+    const EStatus = {
+        Pending: 1,
+        AssignedToLeopard: 2,
+        AcceptedByLeopard: 3,
+        Picked: 4,
+        NullPickup: 5,
+        UnAssigned:6,
+        RejectedByLeopard: 7,
+        Failed: 8,
+    }
+
+    var courierlistArr = [];
+    var courierList = @Html.Raw(JsonConvert.SerializeObject(Model.CourierList));
+    var ddlCityID = '@Model.User.CityID';
+    var ddllocID = '@Model.User.LocationId';
+    var rowdata;
+
+    $(document).ready(function () {
+
+            // File Input Display Name Handler
+    $('#fileUploadExcel').on('change', function() {
+        var fileName = $(this).val().split('\\').pop();
+        var $label = $('label[for="fileUploadExcel"]');
+
+        if (fileName) {
+            $('#fileNameDisplay').text(fileName);
+            $label.addClass('file-selected');
+        } else {
+            $('#fileNameDisplay').text('No file selected');
+            $label.removeClass('file-selected');
+        }
+    });
+
+
+        // Excel Upload Handler
+        $("#btnUploadExcel").on('click', function () {
+            var fileUpload = $("#fileUploadExcel").get(0);
+            var files = fileUpload.files;
+
+            if (files.length === 0) {
+                swal({
+                    title: "Warning",
+                    text: "Please select an Excel file first!",
+                    icon: 'warning',
+                    button: "OK"
+                });
+                return;
+            }
+
+            var file = files[0];
+            var fileExtension = file.name.split('.').pop().toLowerCase();
+
+            if (fileExtension !== 'xlsx' && fileExtension !== 'xls') {
+                swal({
+                    title: "Error",
+                    text: "Please select a valid Excel file (.xlsx or .xls)",
+                    icon: 'error',
+                    button: "OK"
+                });
+                return;
+            }
+
+            var formData = new FormData();
+            formData.append("file", file);
+
+            $("#uploadStatus").text("Uploading...");
+            $(".loader").show();
+
+            $.ajax({
+                url: "@Url.Action("UploadCallPickupExcel", "Shuffling")",
+                type: "POST",
+                data: formData,
+                contentType: false,
+                processData: false,
+                success: function (response) {
+                    $(".loader").hide();
+                    $("#uploadStatus").text("");
+
+                    if (response.success) {
+                        swal({
+                            title: "Success!",
+                            text: response.message + "\nTotal Records: " + response.totalRecords + "\nUpdated: " + response.updatedRecords + "\nFailed: " + response.failedRecords,
+                            icon: "success",
+                            button: "OK"
+                        }).then(() => {
+                            $("#fileUploadExcel").val('');
+                            LoadCallData();
+                            LoadSummaryData();
+                        });
+                    } else {
+                        swal({
+                            title: "Error",
+                            text: response.message,
+                            icon: 'error',
+                            button: "OK"
+                        });
+                    }
+                },
+                error: function (xhr, status, error) {
+                    $(".loader").hide();
+                    $("#uploadStatus").text("");
+                    swal({
+                        title: "Error",
+                        text: "Error uploading file: " + error,
+                        icon: 'error',
+                        button: "OK"
+                    });
+                }
+            });
+        });
+
+        var $status = $('#ddlStatus').select2({ casesensitive: false, multiple: true });
+        var $ddlLeopard = $('#ddlLeopards').select2({ dropdownParent: $('#AssignModal') });
+        $("#ddlStatusModal option[value='0']").remove();
+        var $ddlStausModal = $('#ddlStatusModal').select2({ dropdownParent: $('#ChangeStatusModal')});
+        $status.val(6).trigger('change');
+
+        var $r_cityId = $('#ddlCity').select2({ casesensitive: false });
+        $r_cityId.on("change", function (e) { ChangeCity(e); });
+        $r_cityId.val(ddlCityID).trigger("change");
+
+        var $r_Location = $('#ddlLocation').select2({ casesensitive: false, multiple: true  });
+        $('#ddlPickupType').select2({ casesensitive: false });
+
+        $("#btnView").on('click', function () {
+            LoadCallData();
+            LoadSummaryData();
+        });
+
+        $("#btnModalClose").on('click', function () {
+            $('#AssignModal').modal('hide');
+        });
+
+        $("#btnModalAssign").on('click', function () {
+            debugger;
+            var courierID = $("#ddlLeopards").val();
+            var courierName = $("#ddlLeopards :selected").text();
+            var CourierlocID = $.grep(courierlistArr, function (e) { return e.leopardId == courierID; })[0].locationId;
+            if (rowdata.id != undefined && rowdata.id  != '')
+            {
+                var model = {
+                    id: rowdata.id,
+                    courier_id: courierID,
+                    CourierName: courierName,
+                    req_city_id: ddlCityID,
+                    ClientId:   rowdata.ClientId,
+                    ClientName: rowdata.ClientName,
+                    CourierLocationID: CourierlocID,
+                };
+
+                 $(".loader").show();
+                $.ajax({
+                    url: "@Url.Action("ShuffleCourier", "Shuffling", new { Area = "" })",
+                    type: "POST",
+                    async: true,
+                    data: { "cpmodel": model },
+                    success: function (data)
+                    {
+                        if (data =="Success")
+                        {
+                            $(".loader").hide();
+                            $('#AssignModal').modal('hide');
+                            swal({
+                                title: "Success!",
+                                text: "Courier Assign Successfully!",
+                                icon: "success",
+                                button: "OK !",
+                            }).then((value) => {
+                            });
+                        }
+                        else
+                        {
+                            $(".loader").hide();
+                            $('#AssignModal').modal('hide');
+                            swal({
+                                title: "Error",
+                                text: data,
+                                icon: 'error',
+                                confirmButtonColor: '#3085d6',
+                                confirmButtonText: 'OK !',
+                                confirmButtonClass: 'btn btn-success'
+                            });
+                        }
+                    },
+                    error: function (xhr, error, status)
+                    {
+                        $(".loader").hide();
+                        $('#AssignModal').modal('hide');
+                        swal({
+                            title: "Error",
+                            text: error,
+                            icon: 'error',
+                            confirmButtonColor: '#3085d6',
+                            confirmButtonText: 'OK !',
+                            confirmButtonClass: 'btn btn-success'
+                        });
+                    }
+                });
+            }
+        });
+
+        $("#dtAssignToCourier").on('click', '.clsAssign', function (e)
+        {
+            $('#AssignModal').modal('show');
+            var table = $("#dtAssignToCourier").DataTable();
+             rowdata = table.row($(this).closest('tr')).data();
+            $ddlLeopard.val(rowdata.courier_id).trigger("change");
+        });
+
+        $("#dtAssignToCourier").on('click', '.clsEdit', function (e) {
+            var table = $("#dtAssignToCourier").DataTable();
+            var data = table.row($(this).closest('tr')).data();
+            var ID = $(this).attr("id");
+            var screenId = data.ClientId == null ? 2 : 1;
+            window.open('@Url.Action("Index", "OnCall")' + '?sc=' + screenId + '&recordId=' + ID, '_blank');
+        });
+
+        $("#dtAssignToCourier").on('click', '.clsChangeStatus', function (e) {
+            $('#ChangeStatusModal').modal('show');
+            var table = $("#dtAssignToCourier").DataTable();
+            rowdata = table.row($(this).closest('tr')).data();
+            $ddlStausModal.val(rowdata.PStatusID).trigger("change");
+        });
+
+        $("#dtAssignToCourier").on('click', '.clsLog', function (e) {
+            debugger;
+            var table = $("#dtAssignToCourier").DataTable();
+            rowdata = table.row($(this).closest('tr')).data();
+            actionName = "/GetCallPickupLogData";
+            ControllerName = "/Shuffling";
+            areaName = "";
+            var param = "ticketID=" + rowdata.id;
+            GetData(areaName, ControllerName, actionName, param, GetCallPickupLogData, rowdata.id, 'json', true);
+        });
+
+        $("#btnModalStatusClose").on('click', function () {
+            $('#ChangeStatusModal').modal('hide');
+        });
+
+        $("#btnModalViewLogClose").on('click', function () {
+            $('#ViewLogModal').modal('hide');
+        });
+
+        $("#btnModalStatusAssign").on('click', function () {
+            var MStatusID = $("#ddlStatusModal").val();
+            if (rowdata.id != undefined && rowdata.id  != '')
+            {
+                var model = {
+                    id: rowdata.id,
+                    current_status: MStatusID,
+                };
+
+                 $(".loader").show();
+                $.ajax({
+                    url: "@Url.Action("ShuffleStatus", "Shuffling", new { Area = "" })",
+                    type: "POST",
+                    async: true,
+                    data: { "cpmodel": model },
+                    success: function (data)
+                    {
+                        if (data =="Success")
+                        {
+                            $(".loader").hide();
+                            $('#ChangeStatusModal').modal('hide');
+                            swal({
+                                title: "Success!",
+                                text: "Status Change Successfully!",
+                                icon: "success",
+                                button: "OK !",
+                            }).then((value) => {
+                                $("#btnView").trigger('click');
+                            });
+                        }
+                        else
+                        {
+                            $(".loader").hide();
+                            $('#ChangeStatusModal').modal('hide');
+                            swal({
+                                title: "Error",
+                                text: data,
+                                icon: 'error',
+                                confirmButtonColor: '#3085d6',
+                                confirmButtonText: 'OK !',
+                                confirmButtonClass: 'btn btn-success'
+                            });
+                        }
+                    },
+                    error: function (xhr, error, status)
+                    {
+                        $(".loader").hide();
+                        $('#ChangeStatusModal').modal('hide');
+                        swal({
+                            title: "Error",
+                            text: error,
+                            icon: 'error',
+                            confirmButtonColor: '#3085d6',
+                            confirmButtonText: 'OK !',
+                            confirmButtonClass: 'btn btn-success'
+                        });
+                    }
+                });
+            }
+        });
+
+        setInterval(function () {
+            LoadSummaryData();
+        }, 30000);
+    });
+
+    function ChangeCity(e) {
+        debugger;
+        ddlCityID = e.target.value;
+        GetLocation(ddlCityID);
+        LoadCallData();
+        LoadSummaryData();
+        PrepareAssigneDropDown(ddlCityID);
+    }
+
+    function GetLocation(ddlCityID)
+    {
+        if (ddlCityID != 0) {
+            actionName = "/GetLocations";
+            ControllerName = "/Shuffling";
+            areaName = "";
+            var param = "cityId=" + ddlCityID + "";
+            GetData(areaName, ControllerName, actionName, param, CallBackGetLocations, undefined, 'json', false);
+        }
+    }
+
+    function LoadCallData()
+    {
+        var fDate = $("#txtFromDate").val();
+        var tDate = $("#txtToDate").val();
+        var ptID = $("#ddlPickupType").val();
+        var statusId = $("#ddlStatus").val();
+        statusId = statusId.join(", ");
+        debugger;
+        var locationIds = [0];
+        if (locationIds!="0")
+        {
+            locationIds = locationIds.join(", ");
+        }
+
+        var param = "cityId=" + ddlCityID + "&fromDate=" + fDate + "&toDate=" + tDate + "&statusID=" + statusId + "&LocationID=" + locationIds + "&pTypeID=" + ptID;
+            if ($.fn.DataTable.isDataTable('#dtAssignToCourier')) {
+        $('#dtAssignToCourier').DataTable().clear().destroy();
+      }
+        $('#dtAssignToCourier').DataTable({
+            "ordering": false,
+            "pageLength": 25,
+            dom: 'Bfrtip',
+            "buttons": [ 'excel'],
+            ajax: {
+                url: "@Url.Action("GetCallPickupData", "Shuffling")" + "?" + param,
+                dataSrc: ''
+            },
+            destroy: true,
+            fnClearTable: true,
+            columns: [
+                { data: 'id' },
+                { data: 'LocationName' },
+                { data: 'ClientId', "visible": false, "searchable": false },
+                { data: 'ClientNameWithId' },
+                { data: 'CP_Name', "searchable": false },
+                { data: 'CP_Cell', "searchable": false},
+                { data: 'Address', "searchable": false},
+                { data: 'ShipmentType', "searchable": false},
+                { data: 'Vehicle_Type', "searchable": false},
+                { data: 'start_time', "searchable": false},
+                { data: 'end_time', "searchable": false},
+                { data: 'PStatusID', "visible": false, "searchable": false},
+                { data: 'PStatus', "searchable": false},
+                { data: 'Reason'},
+                { data: 'courier_id', "visible": false, "searchable": false },
+                { data: 'CourierNameWithId'},
+                { data: 'PS_Color', "visible": false, "searchable": false },
+                {
+                    "render": function (data, type, item, meta) {
+                        var btnString = '';
+                        if (item.PStatus == "Un-Assigned")
+                        {
+                            btnString = "<input type='button' class='btn btn-sm clsAssign' style='color:#fff;background-color:" + item.PS_Color + "' value='To Be Assign'  id='" + item.id + "'/>"
+                        }
+                        else if (item.PStatus == "Pending" || item.PStatus == "Reject")
+                        {
+                            btnString = "<input type='button' class='btn btn-sm clsAssign' style='color:#fff;background-color:" + item.PS_Color + "' value='Re-Assign'  id='" + item.id + "'/>"
+                        }
+                        else if (item.PStatus == "Assigned To Leopard")
+                        {
+                            btnString = "<input type='button' class='btn btn-sm clsAssign' style='color:#fff;background-color:" + item.PS_Color + "' value='Assigned'  id='" + item.id + "'/>"
+                        }
+                        else
+                        {
+                            if (item.PStatus != "Picked")
+                            {
+                                btnString = "<input type='button' class='btn btn-sm' style='color:#fff;background-color:" + item.PS_Color + "' value='Assigned'  id='" + item.id + "'/>"
+                            }
+                        }
+                        btnString += "<div>";
+                        if (item.PStatus != "Picked")
+                        {
+                            btnString += "<button type='button' class='btn   p-1 clsEdit'  id='" + item.id + "' href=''   value='Edit' title='Edit'><i class='fa fa-pencil fa-pencil-alt'></i></button>";
+                            if (item.PStatus != "Un-Assigned")
+                            {
+                                btnString += "<button type='button' class='btn   p-1 clsChangeStatus'  id='" + item.id + "' href=''   value='Staus' title='Staus'><i class='fas fa-file-alt'></i></button>";
+                            }
+                        }
+                        btnString += "<button type='button' class='btn clsLog'  id='" + item.id + "' href=''   value='Log' title='Log'><i class='fa fa-light fa-bullseye'></i></button>";
+                        btnString += "</div>";
+                        return btnString;
+                    }
+                },
+            ]
+        });
+    }
+
+    function LoadSummaryData()
+    {
+        var fDate = $("#txtFromDate").val();
+        var tDate = $("#txtToDate").val();
+        var locationIds = $("#ddlLocation").val();
+        var ptID = $("#ddlPickupType").val();
+        if (locationIds != "0") {
+            locationIds = locationIds.join(", ");
+        }
+
+        actionName = "/GetCallPickupSummary";
+        ControllerName = "/Shuffling";
+        areaName = "";
+        var param = "cityId=" + ddlCityID + "&fromDate=" + fDate + "&toDate=" + tDate + "&LocationID=" + locationIds + "&pTypeID=" + ptID;
+        GetData(areaName, ControllerName, actionName, param, CallBackGetPerformanceSummary, undefined, 'json', true);
+    }
+
+    function CallBackGetPerformanceSummary(result) {
+        $("#lblTotal").text(result[0].Total);
+        $("#lblTAssigned").text(result[0].Assigned);
+        $("#lblAssigned").text(result[0].Assigned);
+        $("#lblTUnAssigned").text(result[0].Un_Assigned);
+        $("#lblAccepted1").text(result[0].Accepted);
+        $("#lblAccepted2").text(result[0].Accepted);
+        $("#lblAttempted1").text(result[0].Attempted);
+        $("#lblAttempted2").text(result[0].Attempted);
+        $("#lblPicked").text(result[0].Picked);
+        $("#lblNullPickup").text(result[0].Null_Pickup);
+        $("#lblRejected").text(result[0].Rejected);
+        $("#lblFailed").text(result[0].Failed);
+        $("#lblInProgressLeopard").text('In Progress Leopards: '+result[0].InProgressLeopards);
+    }
+
+    function GetCallPickupLogData(result,ticketID) {
+        debugger;
+        if (result != null) {
+            $("#tblTicketLog tbody").remove();
+            $("#modalHeading").text('Ticket Log -' + ticketID);
+            $("#tblTicketLog").append("<tbody>");
+            for (var i = 0; i < result.length; i++) {
+                var parentRow = $("<tr>" +
+                    "<td> <span>" + result[i].CourierNameWithId + "</span></td >"+
+                    "<td> <span>" + result[i].start_time + "</span></td >"+
+                    "<td> <span>" + result[i].end_time + "</span></td >"+
+                    "<td> <span>" + result[i].ActivityDate + "</span></td >"+
+                    "<td> <span>" + result[i].ActivityTime + "</span></td >"+
+                    "<td> <span>" + result[i].PStatus + "</span></td >"+
+                    "</tr>");
+                $("#tblTicketLog").append(parentRow);
+            }
+            $("#tblTicketLog").append("</tbody>");
+            $('#ViewLogModal').modal('show');
+        }
+    }
+
+    function CallBackGetLocations(result) {
+        debugger;
+        result.unshift({ LocationID: '0', LocationNameWithID: 'All' })
+        var location_data = $.map(result, function (obj) {
+            obj.id = obj.LocationID;
+            obj.text = obj.LocationNameWithID;
+            return obj;
+        });
+        $("#ddlLocation").html('').select2();
+        $('#ddlLocation').select2({ data: location_data }).val(0).trigger('change');
+    }
+
+    function PrepareAssigneDropDown(cityId)
+    {
+        $.ajax({
+            type: 'GET',
+            url: '@Url.Action("GetAssigneeDropDown", "Shuffling")',
+            data: { cityId: cityId },
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (Data)
+            {
+                console.log('Data Length', Data);
+                var html = '';
+                for (var i = 0; i < Data.length; i++) {
+                    html += '<option value="' + Data[i].leopardIds + '">' + Data[i].leopardNames + '</option>';
+                    courierlistArr.push({ leopardId: Data[i].leopardIds, locationId: Data[i].locationIds });
+                }
+                $('#ddlLeopards').html(html);
+            },
+            error: function (response) {
+                alert(response.d);
+            }
+        });
+    }
+</script>

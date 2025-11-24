@@ -1,0 +1,19 @@
+# Build Folders
+[Bb]in/
+[Oo]bj/
+
+# Ignore NuGet Packages folder
+./packages
+
+# Ignore web.config file
+./TopayClient/web.config
+
+# NuGet Packages
+*.nupkg
+**/packages/
+
+# Visual Studio temporary files, build results, and
+# build directories like .vs and .vscode
+.vs/
+.vscode/
+

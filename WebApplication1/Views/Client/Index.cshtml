@@ -1,0 +1,1864 @@
+﻿@model Models.ClientModel
+@using Newtonsoft.Json;
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Client Profile";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="modern-container">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="header-content">
+            <div class="header-icon">
+                <i class="fas fa-user-tie"></i>
+            </div>
+            <div class="header-text">
+                <h1 class="page-title">Client Setup</h1>
+                <p class="page-subtitle">Manage client profiles and pickup schedules</p>
+            </div>
+        </div>
+    </div>
+
+    <form id="myform" name="myform" enctype="multipart/form-data" data-parsley-priority-enabled="false">
+
+        <!-- Main Content Card -->
+        <div class="modern-card card">
+            <div class="card-body-modern card-body">
+
+                <!-- Client Information Section -->
+                <div class="section-wrapper">
+                    <div class="section-header">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Client Information</span>
+                    </div>
+                    <div class="section-content">
+
+                        <!-- Row 1: City, Account, Client Name -->
+                        <div class="form-row row">
+                            <div class="form-group-modern form-group col-md-4">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    Client City <span class="required">*</span>
+                                </label>
+                                @Html.DropDownListFor(x => Model.CityId,
+                                new SelectList(Model.CityList, "CityId", "CityNameWithID"),
+                                                                "--Please Select--",
+                                                                new { @id = "ddlCity", @Class = "form-control form-control-modern", @style = "width:100%", @required = "", @data_parsley_error_message = "City is required", @data_parsley_errors_container = "#errorCityName" })
+                                <span id="errorCityName" class="error-message"></span>
+                            </div>
+
+                            <div class="form-group-modern form-group col-md-4">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-hashtag"></i>
+                                    Account Number <span class="required">*</span>
+                                </label>
+                                @Html.TextBox("AccountNumber", null,
+                                                                new { @id = "txtAccount", @class = "form-control form-control-modern", @placeholder = "Enter Account Number", @required = "", @data_parsley_error_message = "Account Number is required" })
+                            </div>
+
+                            <div class="form-group-modern form-group col-md-4">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-user"></i>
+                                    Client Name <span class="required">*</span>
+                                </label>
+                                @Html.TextBox("Client", null,
+                                                                new { @id = "txtClient", @class = "form-control form-control-modern", @placeholder = "Client Name", @required = "", @data_parsley_error_message = "Client Name is required" })
+                            </div>
+                        </div>
+
+                        <!-- Row 2: Address -->
+                        <div class="form-row row">
+                            <div class="form-group-modern form-group col-md-6">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-location-dot"></i>
+                                    Address 1 <span class="required">*</span>
+                                </label>
+                                @Html.TextBox("Address", null,
+                                                                new { @id = "txtAddress", @class = "form-control form-control-modern", @placeholder = "Primary Address", @required = "", @data_parsley_error_message = "Address is required" })
+                            </div>
+
+                            <div class="form-group-modern form-group col-md-6">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-location-dot"></i>
+                                    Address 2
+                                </label>
+                                @Html.TextBox("Address2", null,
+                                                                new { @id = "txtAddress2", @class = "form-control form-control-modern", @placeholder = "Secondary Address" })
+                            </div>
+                        </div>
+
+                        <!-- Row 3: Landmark, Contact Person, Contact Cell -->
+                        <div class="form-row row">
+                            <div class="form-group-modern form-group col-md-4">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-map-pin"></i>
+                                    Landmark
+                                </label>
+                                @Html.TextBox("LandMark", null,
+                                                                new { @id = "txtLandMark", @class = "form-control form-control-modern", @placeholder = "Nearby Landmark" })
+                            </div>
+
+                            <div class="form-group-modern form-group col-md-4">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-user-circle"></i>
+                                    Contact Person <span class="required">*</span>
+                                </label>
+                                @Html.TextBox("ContactPerson", null,
+                                                                new { @id = "txtContactPerson", @class = "form-control form-control-modern", @placeholder = "Contact Person Name", @required = "", @data_parsley_error_message = "Contact Person is required" })
+                            </div>
+
+                            <div class="form-group-modern form-group col-md-4">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-phone"></i>
+                                    Contact Cell
+                                </label>
+                                @Html.TextBox("ContactPersonCell", null,
+                                                                new { @id = "txtContactPersonCell", @class = "form-control form-control-modern", @placeholder = "0300-1234567" })
+                            </div>
+                        </div>
+
+                        <!-- Row 4: Route Code, Schedule Active -->
+                        <div class="form-row row">
+                            <div class="form-group-modern form-group col-md-4">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-route"></i>
+                                    Route Code
+                                </label>
+                                @Html.TextBoxFor(x => x.RouteCode, null,
+                                                                new { @id = "txtRouteCode", @class = "form-control form-control-modern", @placeholder = "Enter Route Code" })
+                            </div>
+
+                            <div class="form-group-modern form-group col-md-4">
+                                <div class="checkbox-wrapper">
+                                    @Html.CheckBoxFor(x => x.IsScheduleActive, new { @id = "chkIsScheduleActive", @class = "modern-checkbox" })
+                                    <label for="chkIsScheduleActive" class="checkbox-label">
+                                        <i class="fas fa-calendar-check"></i>
+                                        Is Schedule Active
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Schedule Calendar Section -->
+                <div class="section-wrapper">
+                    <div class="section-header">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span>Schedule Calendar</span>
+                    </div>
+                    <div class="section-content">
+
+                        <!-- Schedule Input Section -->
+                        <div class="schedule-input-wrapper">
+                            <div class="schedule-input-grid">
+                                <div class="schedule-input-item">
+                                    <label class="schedule-label">
+                                        <i class="fas fa-clock"></i>
+                                        Start Time
+                                    </label>
+                                    @Html.TextBox("StartTime", null,
+                                                                        new { @id = "sTime", @class = "form-control form-control-modern", @required = "", @data_parsley_error_message = "Start Time is required", @placeholder = "HH:MM" })
+                                </div>
+
+                                <div class="schedule-input-item">
+                                    <label class="schedule-label">
+                                        <i class="fas fa-hourglass-half"></i>
+                                        SLA Type
+                                    </label>
+                                    @Html.DropDownList("SLAType",
+                                                                        new List<SelectListItem> {
+                                                                        new SelectListItem{ Text="1 Hour", Value = "1" },
+                                                                        new SelectListItem{ Text="2 Hours", Value = "2" },
+                                                                        new SelectListItem{ Text="3 Hours", Value = "3" }
+                                                                        },
+                                                                        new { @id = "ddlSLAType", @class = "form-control form-control-modern" })
+                                </div>
+
+                                <div class="schedule-input-item">
+                                    <label class="schedule-label">
+                                        <i class="fas fa-clock"></i>
+                                        End Time
+                                    </label>
+                                    @Html.TextBox("EndTime", null,
+                                                                        new { @id = "eTime", @class = "form-control form-control-modern", @disabled = "disabled", @placeholder = "Auto-calculated" })
+                                </div>
+
+                                <div class="schedule-input-item">
+                                    <label class="schedule-label">
+                                        <i class="fas fa-box"></i>
+                                        Shipment Type
+                                    </label>
+                                    @Html.DropDownList("ShipmentType",
+                                                                        new List<SelectListItem> {
+                                                                        new SelectListItem{ Text="Heavy", Value = "1" },
+                                                                        new SelectListItem{ Text="Document", Value = "2" }
+                                                                        },
+                                                                        new { @id = "ddlSType", @class = "form-control form-control-modern" })
+                                </div>
+
+                                <div class="schedule-input-item">
+                                    <label class="schedule-label">
+                                        <i class="fas fa-truck"></i>
+                                        Vehicle Type
+                                    </label>
+                                    @Html.DropDownList("VehicleID",
+                                                                        new SelectList(Model.vehicleList, "VID", "VName"),
+                                                                        new { @id = "ddlVehicleType", @Class = "form-control form-control-modern" })
+                                </div>
+
+                                <div class="schedule-input-item">
+                                    <label class="schedule-label">
+                                        <i class="fas fa-user-tag"></i>
+                                        Leopard
+                                    </label>
+                                    @Html.DropDownListFor(x => Model.Cour_id,
+                                                                        new SelectList(Model.CouriersList, "CourierId", "CourierNameWithID"),
+                                                                        new { @id = "ddlCourier", @class = "form-control form-control-modern" })
+                                </div>
+
+                                <div class="schedule-input-item schedule-add-btn">
+                                    <button type="button" class="btn btn-success btn-add-schedule" id="btnAdd">
+                                        <i class="fas fa-plus"></i>
+                                        Add Schedule
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Schedule Table -->
+                        <div class="table-wrapper">
+                            <div class="table-responsive">
+                                <table id="tblPickUpdays" class="table table-bordered modern-schedule-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:5%">
+                                                <input type="checkbox" id="chkUnCheckAllDays" class="modern-checkbox-table" />
+                                            </th>
+                                            <th style="width:10%">Pickup Day</th>
+                                            <th style="width:10%">Start Time</th>
+                                            <th style="width:10%">SLA Type</th>
+                                            <th style="width:10%">End Time</th>
+                                            <th style="width:14%">Shipment Type</th>
+                                            <th style="width:10%">Vehicle Type</th>
+                                            <th style="width:26%">Pick-up-Leopard</th>
+                                            <th style="width:5%">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Save Button -->
+                <div class="action-buttons">
+                    <button type="button" class="btn btn-primary btn-save-modern" id="btnSave">
+                        <i class="fas fa-save"></i>
+                        <span>Save Client</span>
+                    </button>
+                </div>
+
+                <!-- Hidden Fields -->
+                <input type="hidden" id="tranID" name="tranID" value="">
+                <input type="hidden" id="clntBranch" name="clntBranch" value="">
+                <input type="hidden" id="accOpenDate" name="accOpenDate" value="">
+                <input type="hidden" id="clntStatusCode" name="clntStatusCode" value="">
+                <input type="hidden" id="rCity" name="rCity" value="">
+                <input type="hidden" id="email" name="email" value="">
+                <input type="hidden" id="saleid" name="saleid" value="">
+
+            </div>
+        </div>
+
+    </form>
+
+</div>
+
+<style>
+    /* ============================================
+           Container & Reset
+        ============================================ */
+    .modern-container {
+        padding: 25px 40px;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        min-height: 100vh;
+        max-width: 100%;
+        width: 100%;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    /* ============================================
+           Page Header
+        ============================================ */
+    .page-header {
+        background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #FFC107 0%, transparent 70%);
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+    .header-content {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .header-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #FFC107 0%, #FFD54F 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        color: #000;
+        box-shadow: 0 4px 15px rgba(255, 193, 7, 0.4);
+    }
+
+    .header-text {
+        flex: 1;
+    }
+
+    .page-title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #FFC107;
+        margin: 0;
+        letter-spacing: -0.5px;
+    }
+
+    .page-subtitle {
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.7);
+        margin: 5px 0 0 0;
+    }
+
+    /* ============================================
+           Modern Card
+        ============================================ */
+    .modern-card {
+        background: #ffffff;
+        border-radius: 15px;
+        box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+        overflow: visible;
+        width: 100%;
+    }
+
+    .card-body-modern {
+        padding: 0;
+    }
+
+    /* ============================================
+           Section Wrapper
+        ============================================ */
+    .section-wrapper {
+        margin-bottom: 25px;
+    }
+
+        .section-wrapper:last-of-type {
+            margin-bottom: 0;
+        }
+
+    .section-header {
+        padding: 20px 30px;
+        background: linear-gradient(135deg, #FFC107 0%, #FFD54F 100%);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        color: #000;
+        font-size: 16px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+        .section-header i {
+            font-size: 20px;
+        }
+
+    .section-content {
+        padding: 30px;
+        background: #f8f9fa;
+    }
+
+    /* ============================================
+           Form Elements
+        ============================================ */
+    .form-row {
+        margin-bottom: 20px;
+    }
+
+        .form-row:last-child {
+            margin-bottom: 0;
+        }
+
+    .form-group-modern {
+        margin-bottom: 0;
+    }
+
+    .form-label-modern {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 8px;
+        font-size: 13px;
+    }
+
+        .form-label-modern i {
+            color: #FFC107;
+            font-size: 15px;
+        }
+
+    .required {
+        color: #e21e1e;
+        font-weight: 700;
+    }
+
+    .form-control-modern {
+        width: 100%;
+        padding: 11px 14px;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        font-size: 13px;
+        color: #212529;
+        background: #ffffff;
+        transition: all 0.3s ease;
+        font-weight: 500;
+    }
+
+        .form-control-modern:focus {
+            outline: none;
+            border-color: #FFC107;
+            box-shadow: 0 0 0 4px rgba(255, 193, 7, 0.1);
+            background: #fffef5;
+        }
+
+        .form-control-modern:disabled {
+            background: #e9ecef;
+            cursor: not-allowed;
+        }
+
+    .error-message {
+        color: #e21e1e;
+        font-size: 12px;
+        font-weight: 600;
+        margin-top: 5px;
+        display: block;
+    }
+
+    /* ============================================
+           Checkbox Styling
+        ============================================ */
+    .checkbox-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 32px;
+        padding: 12px 16px;
+        background: #ffffff;
+        border-radius: 10px;
+        border: 2px solid #e9ecef;
+        transition: all 0.3s ease;
+    }
+
+        .checkbox-wrapper:hover {
+            border-color: #FFC107;
+            background: #fffef5;
+        }
+
+    .modern-checkbox {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        accent-color: #FFC107;
+    }
+
+    .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        color: #212529;
+        font-size: 14px;
+        margin: 0;
+        cursor: pointer;
+    }
+
+        .checkbox-label i {
+            color: #FFC107;
+            font-size: 16px;
+        }
+
+    /* ============================================
+           Schedule Input Section
+        ============================================ */
+    .schedule-input-wrapper {
+        background: #ffffff;
+        padding: 25px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    }
+
+    .schedule-input-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 15px;
+        align-items: end;
+    }
+
+    .schedule-input-item {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .schedule-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 8px;
+        font-size: 12px;
+    }
+
+        .schedule-label i {
+            color: #FFC107;
+            font-size: 14px;
+        }
+
+    .schedule-add-btn {
+        display: flex;
+        align-items: flex-end;
+    }
+
+    .btn-add-schedule {
+        width: 100%;
+        padding: 12px 20px;
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+    }
+
+        .btn-add-schedule:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+        }
+
+    /* ============================================
+           Schedule Table
+        ============================================ */
+    .table-wrapper {
+        background: #ffffff;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .modern-schedule-table {
+        width: 100%;
+        margin-bottom: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 12px;
+    }
+
+        /* ============================================
+       Schedule Table Header Fix - CRITICAL
+    ============================================ */
+        .modern-schedule-table thead {
+            display: table-header-group !important;
+            visibility: visible !important;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+
+        .modern-schedule-table thead tr {
+            display: table-row !important;
+            visibility: visible !important;
+            background: #FFA500 !important;
+            }
+
+        .modern-schedule-table thead th {
+                display: table-cell !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                padding: 12px 10px !important;
+                text-align: center !important;
+                font-weight: 700 !important;
+                color: #000 !important;
+                border: 1px solid #e9ecef !important;
+                white-space: nowrap !important;
+                font-size: 13px !important;
+                letter-spacing: 0.3px !important;
+                text-transform: uppercase !important;
+                background: #FFA500 !important;
+                vertical-align: middle !important;
+        }
+
+    #tblPickUpdays thead {
+        display: table-header-group !important;
+        visibility: visible !important;
+    }
+
+        #tblPickUpdays thead tr {
+            display: table-row !important;
+            visibility: visible !important;
+            background: #FFA500 !important;
+        }
+
+        #tblPickUpdays thead th {
+            display: table-cell !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            background: #FFA500 !important;
+            color: #000 !important;
+            font-weight: 700 !important;
+            padding: 12px 10px !important;
+            text-align: center !important;
+            border: 1px solid #e9ecef !important;
+        }
+
+    /* Force visibility for DataTables */
+    table.modern-schedule-table thead th,
+    table.modern-schedule-table thead td {
+        display: table-cell !important;
+        visibility: visible !important;
+    }
+
+            .modern-schedule-table thead th:first-child {
+                border-top-left-radius: 0;
+            }
+
+            .modern-schedule-table thead th:last-child {
+                border-top-right-radius: 0;
+            }
+
+        .modern-schedule-table tbody tr {
+            background: #ffffff;
+            transition: all 0.3s ease;
+        }
+
+            .modern-schedule-table tbody tr:hover {
+                background: #fffef5;
+            }
+
+        .modern-schedule-table tbody td {
+            padding: 10px;
+            border-bottom: 1px solid #e9ecef;
+            color: #495057;
+        font-weight: 500;
+        text-align: center;
+        vertical-align: middle;
+        }
+
+        .modern-schedule-table tbody tr:last-child td {
+        border-bottom: 1px solid #e9ecef;
+        }
+
+    .modern-checkbox-table {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        accent-color: #FFA500;
+    }
+
+    /* ============================================
+           Action Buttons (Add/Remove)
+        ============================================ */
+    .btnAddDay {
+        background: url('/PMS/Assets/Icons/details_open.png') no-repeat center center;
+        border: none;
+        height: 24px;
+        width: 24px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+        .btnAddDay:hover {
+            transform: scale(1.1);
+        }
+
+    .btnSubDay {
+        background: url('/PMS/Assets/Icons/details_close.png') no-repeat center center;
+        border: none;
+        height: 24px;
+        width: 24px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+        .btnSubDay:hover {
+            transform: scale(1.1);
+        }
+
+    /* ============================================
+           Save Button
+        ============================================ */
+    .action-buttons {
+        padding: 25px 30px;
+        background: #f8f9fa;
+        display: flex;
+        justify-content: flex-end;
+        border-top: 2px solid #e9ecef;
+    }
+
+    .btn-save-modern {
+        padding: 14px 32px;
+        background: linear-gradient(135deg, #FFC107 0%, #FFD54F 100%);
+        color: #000;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+    }
+
+        .btn-save-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 193, 7, 0.4);
+        }
+
+        .btn-save-modern i {
+            font-size: 16px;
+        }
+
+    /* ============================================
+           Select2 Override
+        ============================================ */
+    .select2-container {
+        width: 100% !important;
+    }
+
+    .select2-container--default .select2-selection--single {
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+    }
+
+        .select2-container--default .select2-selection--single:focus,
+        .select2-container--default.select2-container--focus .select2-selection--single {
+            border-color: #FFC107;
+            box-shadow: 0 0 0 4px rgba(255, 193, 7, 0.1);
+        }
+
+    /* ============================================
+           Responsive Design
+        ============================================ */
+    @@media (max-width: 1200px) {
+        .modern-container
+
+    {
+        padding: 20px;
+    }
+
+    .schedule-input-grid {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    }
+
+    }
+
+    @@media (max-width: 768px) {
+        .modern-container
+
+    {
+        padding: 15px;
+    }
+
+    .page-header {
+        padding: 20px;
+    }
+
+    .header-content {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .page-title {
+        font-size: 24px;
+    }
+
+    .section-content {
+        padding: 20px;
+    }
+
+    .schedule-input-wrapper {
+        padding: 15px;
+    }
+
+    .schedule-input-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .action-buttons {
+        padding: 20px;
+    }
+
+    .btn-save-modern {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .modern-schedule-table {
+        font-size: 11px;
+    }
+
+        .modern-schedule-table thead th,
+        .modern-schedule-table tbody td {
+            padding: 8px 5px;
+        }
+
+    }
+
+    @@media (max-width: 576px) {
+        .page-title
+
+    {
+        font-size: 20px;
+    }
+
+    .header-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 24px;
+    }
+
+    .section-header {
+        padding: 15px 20px;
+        font-size: 14px;
+    }
+
+    .section-content {
+        padding: 15px;
+    }
+
+    }
+
+    /* ============================================
+           Animations
+        ============================================ */
+    @@keyframes fadeInUp {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    .modern-card {
+        animation: fadeInUp 0.5s ease;
+    }
+</style>
+
+
+@*<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.8/js/select2.min.js" defer></script>*@
+<script type="text/javascript">
+    var CityID =  @Model.User.CityID;
+    var VehicleData = @Html.Raw(JsonConvert.SerializeObject(Model.vehicleList));
+    var CouriersData = @Html.Raw(JsonConvert.SerializeObject(Model.CouriersList));
+    $(function () {
+
+    $('#tblPickUpdays thead').show();
+    $('#tblPickUpdays thead th').show();
+    $('#tblPickUpdays thead tr').show();
+
+
+        var $Courier = $('#ddlCourier').select2({ casesensitive: false });
+        $Courier.on("change", function (e) { ChangeMainCourier(e) });
+        $('#myform').parsley();
+        $('.tree-multiselect').remove();
+        $("#daysTree").treeMultiselect({ startCollapsed: true, enableSelectAll: true, selectAllText: 'Select All' });
+        var $ddlCity = $('#ddlCity').select2({ casesensitive: false });
+        $ddlCity.on("change", function (e) { ChangeSaleCity(e) });
+        $ddlCity.val(CityID).trigger("change");
+        $('#ddlSLAType').select2();
+        $('#ddlSType').select2();
+        $('#ddlVehicleType').select2();
+
+
+        $('#txtAccount').keyup(function (e) {
+
+            if (e.keyCode == 13) {
+
+
+
+                var clientId = $(this).val();
+                var cityId = $("#ddlCity").val();
+                if (cityId == '')
+                {
+                    DisplayErrorPopup('Please Select City');
+                }
+
+
+                if (clientId != '')
+                {
+                    actionName = "/GetClientInfo";
+                    ControllerName = "/Client";
+                    areaName = "";
+                    var param = "cityID=" + cityId + "&clntID=" + clientId + "&recordID=0";
+                    GetData(areaName, ControllerName, actionName, param, CallBackGetClientInfo, undefined, 'json', true);
+                }
+            }
+        });
+
+
+
+
+
+
+
+        $("#btnSave").click(function () {
+
+            $('#myform').parsley().validate({ force: true });
+
+            if (!$('#myform').parsley().isValid()) {
+
+                //event.preventDefault();
+                //$("form#myForm").submit();
+                return false;
+            }
+
+            var tran_ID = $("#tranID").val();
+            var clientId = $("#txtAccount").val();
+            var clntName = $("#txtClient").val();
+            var cityId = $("#ddlCity").val();
+            var cBranch = $("#clntBranch").val();
+            var address = $("#txtAddress").val();
+            var address2 = $("#txtAddress2").val();
+            var lMark = $("#txtLandMark").val();
+            var contactPersonName = $("#txtContactPerson").val();
+            var contactPersonCell = $("#txtContactPersonCell").val();
+            var clntBrnch = $("#clntBranch").val();
+            var AccDate = $("#accOpenDate").val();
+            var SCode = $("#clntStatusCode").val();
+            var recCity = $("#rCity").val();
+            var email = $("#email").val();
+           // var courierId = $("#ddlCourier").val();
+            var saleid = $("#saleid").val();
+            var route = $("#txtRouteCode").val();
+            var chkScedule = $('#chkIsScheduleActive').is(':checked');
+            var calendarDtl = [];
+            var resultValidateTime = [];
+            $('#tblPickUpdays > tbody >tr').each(function (i, obj) {
+
+                if ($(this).find("#cb" + i + "").is(":checked"))
+                {
+                    var timefrom = new $(this).find(".clsStartTime").val();
+                    var timeto = new $(this).find(".clsEndTime").val();
+                    var flag = ValidateTime(timefrom, timeto);
+
+                    if (!flag)
+                    {
+                        resultValidateTime.push(flag);
+
+                    }
+                    calendarDtl.push({
+                        day: $(this).find(".dayname").html(),
+                        start_time: timefrom,//$(this).find(".clsStartTime").val(),
+                        end_time: timeto,// $(this).find(".clsEndTime").val(),
+                        ShipmentTypeId: $(this).find(".clsShipmentType").val(),
+                        VehicleTypeId: $(this).find(".clsVehicleType").val(),
+                        LeopardID: $(this).find(".clsLeopard").val(),
+                        LeopardName: $(this).find(".clsLeopard :selected").text().split('-')[1],
+                    });
+                }
+
+            });
+
+            if (resultValidateTime.length > 0) {
+                DisplayErrorPopup("start time should be smaller than end time!");
+                return false;
+            }
+
+
+            if (calendarDtl.length == 0) {
+                DisplayErrorPopup("Please Select at least One Day for Pickup Schedule.");
+                return false;
+            }
+
+            var model = {
+                Trans_Id: tran_ID,
+                CLNT_ID:clientId,
+                CLNT_NAME: clntName,
+                clnt_branch: cBranch,
+                CityId:cityId,
+                ADDRESS: address,
+                ADDRESS2: address2,
+                CPCell: contactPersonCell,
+                LandMark: lMark,
+                CONT_PERSON1: contactPersonName,
+                clnt_branch: clntBrnch,
+                ACNT_OPEN_DATE: AccDate,
+                CLNT_STATUS_CODE: SCode,
+                recovery_city: recCity,
+                Email: email,
+                RouteCode: route,
+               // Cour_id: courierId,
+                Sale_id: saleid,
+                IsScheduleActive: chkScedule,
+                ClntCalendarDetail:calendarDtl,
+
+            };
+
+            $(".loader").show();
+                $.ajax({
+                    url: "@Url.Action("SaveClient", "Client", new { Area = "" })",
+                    type: "POST",
+                    async: true,
+                    data: { "cmodel": model },
+
+                    success: function (data)
+                    {
+                        if (data =="Success")
+                        {
+                            $(".loader").hide();
+                            swal(
+                                {
+                                    title: "Success!",
+                                    text: "Transaction have been successfully!",
+                                    icon: "success",
+                                    button: "OK !",
+                                }).then((value) => {
+                                    location.reload();
+                                });
+                        }
+                        else
+                        {
+                            $(".loader").hide();
+                            swal(
+                                {
+                                    title: "Error",
+                                    text: data,
+                                    icon: 'error',
+                                    confirmButtonColor: '#3085d6',
+                                    confirmButtonText: 'OK !',
+                                    confirmButtonClass: 'btn btn-success'
+                                });
+                        }
+                    },
+                    error: function (xhr, error, status)
+                    {
+
+
+                        $(".loader").hide();
+                        swal(
+                            {
+                                title: "Error",
+                                text: error,
+                                icon: 'error',
+                                confirmButtonColor: '#3085d6',
+                                confirmButtonText: 'OK !',
+                                confirmButtonClass: 'btn btn-success'
+                            });
+                    }
+
+                });
+
+
+
+        });
+
+
+
+        $("#btnAdd").click(function () {
+
+            $("#chkUnCheckAllDays").prop('checked', false);
+            $("#tblPickUpdays tbody").remove();
+            var startTime = $("#sTime").val();
+            var endTime = $("#eTime").val();
+            var slaType = $("#ddlSLAType").val();
+            var shipType = $("#ddlSType").val();
+            var vehicleType = $("#ddlVehicleType").val();
+            var mcour_id = $("#ddlCourier").val();
+
+            if (startTime == '') {
+                DisplayErrorPopup('Please Select Start Time');
+                return false;
+            }
+            if (endTime == '') {
+                DisplayErrorPopup('Please Select End Time');
+                return false;
+            }
+            var DaysName = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+            $("#tblPickUpdays").append("<tbody>");
+
+            for (var i = 0; i < DaysName.length; i++)
+            {
+                var parentRow = $("<tr id='row" + i + "'>" +
+
+                    "<td> <input type='checkbox'  checked='true' id='cb" + i +"' class='TID' name='ClntCalendarDetail["+i+"].id' </td >" +
+                    "<td> <span id='lblDayName" + i + "' name='ClntCalendarDetail[" + i + "].day' class='dayname' style='width:100%'>" + DaysName[i] + "</span></td >" +
+                    "<td><input name='ClntCalendarDetail[" + i + "].start_time' id='txtSTime" + i + "' value='" + startTime + "'  class='form-control timePickerAfterDetail clsStartTime'  type='text' /></td>" +
+                    "<td> <select id='cmbSLAType" + i + "'  class='form-control clsSLAType' style='width:100%;font-size: 12px;padding: 2px 0px 2px 2px;'><option value='1'>1Hr</option> <option value='2'>2Hr</option><option value='3'>3Hr</option></select></td >" +
+                    "<td><input name='ClntCalendarDetail[" + i + "].end_time' id='txtETime" + i + "'  value='" + endTime + "'  class='form-control timePickerAfterDetail clsEndTime'  disabled type='text' /></td>" +
+                    "<td> <select id='cmbSType" + i + "' name='ClntCalendarDetail[" + i + "].ShipmentTypeId' class='form-control clsShipmentType' style='width:100%;font-size: 12px;padding: 2px 0px 2px 2px;'><option value='2'>Document</option> <option value='1'>Heavy</option></select></td >"+
+                    "<td> <select id='cmbVType" + i + "' name='ClntCalendarDetail[" + i + "].VehicleTypeId' class='form-control clsVehicleType' style='width:100%;font-size: 12px;padding: 2px 0px 2px 2px;'></select></td >"+
+                    "<td class='clstdCourier'> <select id='cmbCourier" + i + "' name='ClntCalendarDetail[" + i + "].Cour_id' class='form-control clsLeopard' style='width:100%;font-size: 12px;padding: 2px 0px 2px 2px;'></select></td >"+
+                    "<td><button  type='button'       class='btnAddDay'     /></td>" +
+
+
+                    "</tr>");
+                $("#tblPickUpdays").append(parentRow);
+
+               // $('#cmbVType' + i).select2();
+                if (VehicleData != undefined && VehicleData != null)
+                {
+                    BindVehicleTypeDDL(i);
+                }
+               
+            }
+
+            $("#tblPickUpdays").append("</tbody>");
+            BindLeopardDDL(null);
+          //  $('.clsShipmentType').select2();
+
+            $("#cb6").prop('checked', false);
+            $("#txtSTime6").val('');
+            $("#txtETime6").val('');
+            $(".clsSLAType").val(slaType).trigger('change');
+            $(".clsShipmentType").val(shipType).trigger('change');
+            $(".clsVehicleType").val(vehicleType).trigger('change');
+            $(".clsLeopard").val(mcour_id).trigger('change');
+           // $(".timePickerAfterDetail").datetimepicker({ format: 'HH:mm' });
+
+            $(".timePickerAfterDetail").inputmask("hh:mm", {
+                placeholder: "HH:MM",
+                //insertMode: false,
+                showMaskOnHover: true,
+                //hourFormat: 24,
+                positionCaretOnTab: false
+            });
+
+            $("#tblPickUpdays>tbody>tr").on('change', '.clsSLAType', function (e) {
+                
+                var sVal = $(this).closest('tr').find('.clsStartTime').val();
+                var sla = $(this).val();
+                var eTime = moment.utc(sVal, 'HH:mm').add(sla, 'hour').format('HH:mm');
+                $(this).closest('tr').find('.clsEndTime').val(eTime);
+            });
+
+            $("#tblPickUpdays>tbody>tr").on('change', '.clsStartTime', function (e) {
+                var sVal = $(this).val();
+                var sla = $(this).closest('tr').find('.clsSLAType').val();
+                var eTime = moment.utc(sVal, 'HH:mm').add(sla, 'hour').format('HH:mm')
+                $(this).closest('tr').find('.clsEndTime').val(eTime);
+               
+
+            });
+
+            $("#tblPickUpdays>tbody>tr>td").on('click', '.btnAddDay', function (e) {
+
+                debugger
+                var row_data = [];
+
+                var thisRow = $(this).closest('tr')[0];
+
+
+                var ClickDay = thisRow.cells[1].innerText;
+                var DayCount = 0;
+                $("#tblPickUpdays>tbody>tr").each(function () {
+                    var rDay = $.trim($(this).find("td:eq(1)").text());
+
+                    if (ClickDay == rDay) {
+                        DayCount++;
+                    }
+
+
+                });
+
+
+                if (DayCount >= 2) {
+                    DisplayErrorPopup("You can not add more then one record!");
+                    return false;
+                }
+
+                
+               
+                $(thisRow).clone().insertAfter(thisRow);
+                $(thisRow).next().find('.clstdCourier').empty();
+                var rowCount = $('#tblPickUpdays>tbody>tr').length;
+                $(thisRow).next().find('.clstdCourier').html(" <select id='cmbCourier" + rowCount + "' name='ClntCalendarDetail[" + rowCount + "].Cour_id' class='form-control clsLeopard' style='width:100%;font-size: 12px;padding: 2px 0px 2px 2px;'></select>");
+                BindLeopardDDL('cmbCourier'+rowCount);
+                var $item = $(thisRow).next().find(".btnAddDay");
+                $item.removeClass("btnAddDay");
+                $item.addClass("btnSubDay");
+                var $item1 = $(thisRow).next().find(".clsSLAType");
+                $item1.val($(thisRow).find(".clsSLAType").val()).trigger('change');
+
+               
+               
+
+
+                $("#tblPickUpdays>tbody>tr").on('click', '.btnSubDay', function (e) {
+
+
+                    $(this).closest('tr').remove();
+
+
+
+
+                    $('#tblPickUpdays > tbody > tr').each(function (key) {
+                        $(this).attr("id", "row" + key);
+                        var Tid = $(this).find(".TID");
+                        var DayName = $(this).find(".dayname");
+                        var sTime = $(this).find(".clsStartTime");
+                        var eTime = $(this).find(".clsEndTime");
+                        var leop = $(this).find(".clsLeopard");
+                        var button = $(this).find(".btnAddDay");
+
+
+
+
+
+                        $(Tid).attr('name', 'ClntCalendarDetail[' + key + '].id');
+                        $(DayName).attr('name', 'ClntCalendarDetail[' + key + '].day');
+                        $(sTime).attr('name', 'ClntCalendarDetail[' + key + '].start_time');
+                        $(eTime).attr('name', 'ClntCalendarDetail[' + key + '].end_time');
+                        $(leop).attr('name', 'ClntCalendarDetail[' + key + '].Cour_id');
+
+
+                        $(button).attr('id', 'btnAddDay' + key);
+                        $(Tid).attr('id', 'cb' + key);
+
+
+
+                    });
+
+
+
+
+
+
+                });
+
+                $("#tblPickUpdays>tbody>tr").on('change', '.clsSLAType', function (e) {
+                    
+                    var sVal = $(this).closest('tr').find('.clsStartTime').val();
+                    var sla = $(this).val();
+                    var eTime = moment.utc(sVal, 'HH:mm').add(sla, 'hour').format('HH:mm');
+                    $(this).closest('tr').find('.clsEndTime').val(eTime);  
+                });
+                $("#tblPickUpdays>tbody>tr").on('change', '.clsStartTime', function (e) {
+                    var sVal = $(this).val();
+                    var sla = $(this).closest('tr').find('.clsSLAType').val();
+                    var eTime = moment.utc(sVal, 'HH:mm').add(sla, 'hour').format('HH:mm')
+                    $(this).closest('tr').find('.clsEndTime').val(eTime);
+
+
+                });
+
+                // ReIndex
+                $('#tblPickUpdays > tbody > tr').each(function (key) {
+                    $(this).attr("id", "row" + key);
+                    var Tid = $(this).find(".TID");
+                    var DayName = $(this).find(".dayname");
+                    var sTime = $(this).find(".clsStartTime");
+                    var eTime = $(this).find(".clsEndTime");
+                    var leop = $(this).find(".clsLeopard");
+                    //var leop1 = $(this).find(".select2-selection__rendered");
+                    //var leop2 = $(this).find(".select2-selection");
+                    //var leop3 = $(this).find(".select2-container");
+                    var button = $(this).find(".btnAddDay");
+
+
+
+
+
+
+                    $(Tid).attr('name', 'ClntCalendarDetail[' + key + '].id');
+                    $(DayName).attr('name', 'ClntCalendarDetail[' + key + '].day');
+                    $(sTime).attr('name', 'ClntCalendarDetail[' + key + '].start_time');
+                    $(eTime).attr('name', 'ClntCalendarDetail[' + key + '].end_time');
+                    $(leop).attr('name', 'ClntCalendarDetail[' + key + '].Cour_id');
+
+                    $(button).attr('id', 'btnAddDay' + key);
+                    $(Tid).attr('id', 'cb' + key);
+                    $(leop).attr('id', 'cmbCourier' + key);
+                    //$(leop).attr('data-select2-id', 'cmbCourier' + key);
+                    //$(leop1).attr('id', 'select2-cmbCourier'+key+'-container' );
+                    //$(leop2).attr('aria-labelledby', 'select2-cmbCourier'+key+'-container' );
+                    //$(leop3).attr('data-select2-id', key );
+
+                   
+                   
+
+                });
+
+                // var $item2 = $(thisRow).next().find(".clsLeopard");
+             //   $("#cmbCourier1").select2('destroy');
+
+                $(".timePickerAfterDetail").inputmask("hh:mm", {
+                    placeholder: "HH:MM",
+                    //insertMode: false,
+                    showMaskOnHover: true,
+                    //hourFormat: 24,
+                    positionCaretOnTab: false
+                });
+              
+            });
+
+           
+
+        });
+        $("#tblPickUpdays").on('change', '#chkUnCheckAllDays', function (e) {
+
+            checkAll(this);
+        });
+
+        $("#tblPickUpdays").on('change', '.TID', function (e) {
+            
+            var startTime = $("#sTime").val();
+            var endTime = $("#eTime").val()
+            var isChk = $(this).is(':checked');
+            if (isChk) {
+                $(this).closest('tr').find('.clsStartTime').val(startTime);
+                $(this).closest('tr').find('.clsEndTime').val(endTime);
+            }
+            else {
+                $(this).closest('tr').find('.clsStartTime').val('');
+                $(this).closest('tr').find('.clsEndTime').val('');
+            }
+        });
+
+
+        
+
+
+
+
+
+        var recordID = GetParameterValues('recordId');
+        if (recordID != undefined && recordID > 0)
+        {
+            $("#txtAccount").attr("disabled", true);
+            $("#ddlCity").attr("disabled", true);
+            actionName = "/GetClientInfo";
+            ControllerName = "/Client";
+            areaName = "";
+            var param = "cityID=0&clntID=0"+"&recordID="+recordID;
+            GetData(areaName, ControllerName, actionName, param, CallBackGetClientInfo, undefined, 'json', true);
+        }
+
+        $("#sTime").inputmask("hh:mm", {
+            placeholder: "HH:MM",
+            //insertMode: false,
+            showMaskOnHover: true,
+            //hourFormat: 24,
+            positionCaretOnTab: false
+        });
+        $("#eTime").inputmask("hh:mm", {
+            placeholder: "HH:MM",
+            //insertMode: false,
+            showMaskOnHover: true,
+            //hourFormat: 24,
+            positionCaretOnTab: false
+        });
+
+        $("#txtContactPersonCell").inputmask({
+            mask: "9999-9999999",
+            showMaskOnHover: true,
+            positionCaretOnTab: false
+        });
+        $("#sTime").change(function () {
+            var sVal = $(this).val();
+            var sla = $("#ddlSLAType").val();
+            var eTime = moment.utc(sVal, 'HH:mm').add(sla, 'hour').format('HH:mm')
+            $("#eTime").val(eTime)
+
+        });
+        $("#ddlSLAType").change(function () {
+            var sVal = $("#sTime").val() ;
+            var sla = $(this).val();
+            var eTime = moment.utc(sVal, 'HH:mm').add(sla, 'hour').format('HH:mm')
+            $("#eTime").val(eTime)
+
+        });
+
+    });
+
+    function ValidateTime(sTime, eTime) {
+        var timefrom = new Date();
+        temp = sTime.split(":");
+        timefrom.setHours((parseInt(temp[0]) - 1 + 24) % 24);
+        timefrom.setMinutes(parseInt(temp[1]));
+
+        var timeto = new Date();
+        temp = eTime.split(":");
+        timeto.setHours((parseInt(temp[0]) - 1 + 24) % 24);
+        timeto.setMinutes(parseInt(temp[1]));
+
+        return timeto < timefrom ? false : true;
+
+
+
+    }
+
+    function checkAll(ele) {
+
+
+        var checkboxes = [];
+        var st = $("#sTime").val();
+        var et = $("#eTime").val();
+
+        $('#tblPickUpdays > tbody > tr').each(function (key) {
+            $(this).attr("id", "row" + key);
+            var Tid = $(this).find(".TID");
+            var DayName = $(this).find(".dayname");
+            var sTime = $(this).find(".clsStartTime");
+            var eTime = $(this).find(".clsEndTime");
+            var button = $(this).find(".btnAddDay");
+
+
+
+
+
+            $(Tid).attr('name', 'ClntCalendarDetail[' + key + '].id');
+            $(DayName).attr('name', 'ClntCalendarDetail[' + key + '].day');
+            $(sTime).attr('name', 'ClntCalendarDetail[' + key + '].start_time');
+            $(eTime).attr('name', 'ClntCalendarDetail[' + key + '].end_time');
+
+
+            $(button).attr('id', 'btnAddDay' + key);
+            $(Tid).attr('id', 'cb' + key);
+            $(sTime).attr('id', 'txtSTime' + key);
+            $(eTime).attr('id', 'txtETime' + key);
+            $(DayName).attr('id', 'lblDayName' + key);
+
+
+
+        });
+
+
+
+
+
+        $("#tblPickUpdays > tbody input[type=checkbox]").each(function () {
+
+            var input = $(this);
+            checkboxes.push($(this).attr('id'));
+        });
+
+        if (ele.checked) {
+            for (var i = 0; i < checkboxes.length; i++) {
+
+                $("#" + checkboxes[i]).prop("checked", true);
+                $("#txtSTime" + parseInt(checkboxes[i].replace(/[^0-9]/gi, ''))).val(st);
+                $("#txtETime" + parseInt(checkboxes[i].replace(/[^0-9]/gi, ''))).val(et);
+               
+            }
+            $(".clsSLAType").val($("#ddlSLAType").val());
+        }
+        else {
+            for (var i = 0; i < checkboxes.length; i++) {
+
+                $("#" + checkboxes[i]).prop("checked", false);
+                $("#txtSTime" + parseInt(checkboxes[i].replace(/[^0-9]/gi, ''))).val('');
+                $("#txtETime" + parseInt(checkboxes[i].replace(/[^0-9]/gi, ''))).val('');
+               
+            }
+            $(".clsSLAType").val(1);
+        }
+
+    }
+    function ChangeSaleCity(e) {
+        
+        CityID = e.target.value;
+        LoadCourier();
+    }
+    function LoadCourier() {
+
+        
+        if (CityID != 0) {
+            actionName = "/GetCouriers";
+            ControllerName = "/Client";
+            areaName = "";
+            var param = "SalecityId=" + CityID + "";
+            // var Isasync = ParseToBoolean(IsUpdateVoucher) ? false : true;
+            GetData(areaName, ControllerName, actionName, param, CallBackGetCouriers, undefined, 'json', false);
+        }
+    }
+    function CallBackGetClientInfo(result) {
+
+        if (result != null)
+        {
+            $("#ddlCity").val(result.CityId).trigger('change');
+            $("#tranID").val(result.Trans_Id);
+            $("#txtAccount").val(result.CLNT_ID);
+            $("#txtClient").val(result.CLNT_NAME);
+            $("#txtAddress").val(result.ADDRESS);
+            $("#txtAddress2").val(result.ADDRESS2);
+            $("#txtLandMark").val(result.LandMark);
+            $("#txtContactPerson").val(result.CONT_PERSON1);
+            $("#txtContactPersonCell").val(result.CPCell);
+            $("#clntBranch").val(result.clnt_branch);
+            $("#accOpenDate").val(result.ACNT_OPEN_DATE);
+            $("#clntStatusCode").val(result.CLNT_STATUS_CODE);
+            $("#rCity").val(result.recovery_city);
+            $("#email").val(result.Email);
+           $("#ddlCourier").val(result.Cour_id).trigger('change');
+            $("#saleid").val(result.Sale_id);
+            $("#txtRouteCode").val(result.RouteCode);
+            $('#chkIsScheduleActive').prop('checked', result.IsScheduleActive);
+            var btnText = result.Trans_Id > 0? 'Update': 'Save';
+            $("#btnSave").val(btnText);
+
+            if (result.ClntCalendarDetail != null)
+            {
+                var st = result.ClntCalendarDetail[0].start_time.Hours + ":" + (result.ClntCalendarDetail[0].start_time.Minutes < 10 ? "0" + result.ClntCalendarDetail[0].start_time.Minutes : result.ClntCalendarDetail[0].start_time.Minutes);
+                var et = result.ClntCalendarDetail[0].end_time.Hours + ":" + result.ClntCalendarDetail[0].end_time.Minutes;
+                $("#sTime").val(st);
+                $("#eTime").val(et);
+
+                
+                var startTime = moment(st, "HH:mm");
+                var endTime = moment(et, "HH:mm");
+                var duration = moment.duration(endTime.diff(startTime));
+                var hours = duration.asHours();
+
+                $("#ddlSLAType").val(hours).trigger('change');
+
+
+
+                $("#btnAdd").trigger("click");
+
+                $('#tblPickUpdays > tbody >tr').each(function (i, obj) {
+                    var dayName = $(this).find(".dayname").html();
+
+                    var elem = jQuery.grep(result.ClntCalendarDetail, function (n, i) {
+                        return (dayName.toUpperCase() == n.day);
+                    });
+
+
+                    if (elem.length > 0 && dayName.toUpperCase() == elem[0].day) {
+                        
+                        st = elem[0].start_time.Hours + ":" + (elem[0].start_time.Minutes < 10 ? "0" + elem[0].start_time.Minutes : elem[0].start_time.Minutes);
+                        et = elem[0].end_time.Hours + ":" + (elem[0].end_time.Minutes < 10 ? "0" + elem[0].end_time.Minutes : elem[0].end_time.Minutes);
+                        
+                        var startTime1 = moment(st, "HH:mm");
+                        var endTime1 = moment(et, "HH:mm");
+                        var duration1 = moment.duration(endTime1.diff(startTime1));
+                        var hours1 = duration1.asHours();
+
+                       
+
+                        $(this).find(".clsStartTime").val(st);
+                        $(this).find(".clsSLAType").val(hours1).trigger('change');
+                        $(this).find(".clsEndTime").val(et);
+                        $(this).find(".clsShipmentType").val(elem[0].ShipmentTypeId).trigger('change');
+                        $(this).find(".clsVehicleType").val(elem[0].VehicleTypeId).trigger('change');
+                        $(this).find(".clsLeopard").val(elem[0].LeopardID).trigger('change');
+
+                        if (elem.length > 1)
+                        {
+                            for (var j = 1; j < elem.length; j++)
+                            {
+                                $(this).clone().insertAfter(this);
+                                $(this).next().find('.clstdCourier').empty();
+                                var rowCount = $('#tblPickUpdays>tbody>tr').length;
+                                $(this).next().find('.clstdCourier').html(" <select id='cmbCourier" + rowCount + "' name='ClntCalendarDetail[" + rowCount + "].Cour_id' class='form-control clsLeopard' style='width:100%;font-size: 12px;padding: 2px 0px 2px 2px;'></select>");
+                                BindLeopardDDL('cmbCourier' + rowCount);
+                                // ReIndex
+                                //$('#tblPickUpdays > tbody > tr').each(function (key) {
+                                //    $(this).attr("id", "row" + key);
+                                //    var Tid = $(this).find(".TID");
+                                //    var DayName = $(this).find(".dayname");
+                                //    var sTime = $(this).find(".clsStartTime");
+                                //    var eTime = $(this).find(".clsEndTime");
+                                //    var leop = $(this).find(".clsLeopard");
+                                //    var button = $(this).find(".btnAddDay");
+
+
+
+
+
+
+                                //    $(Tid).attr('name', 'ClntCalendarDetail[' + key + '].id');
+                                //    $(DayName).attr('name', 'ClntCalendarDetail[' + key + '].day');
+                                //    $(sTime).attr('name', 'ClntCalendarDetail[' + key + '].start_time');
+                                //    $(eTime).attr('name', 'ClntCalendarDetail[' + key + '].end_time');
+                                //    $(leop).attr('name', 'ClntCalendarDetail[' + key + '].Cour_id');
+
+                                //    $(button).attr('id', 'btnAddDay' + key);
+                                //    $(Tid).attr('id', 'cb' + key);
+                                //    $(leop).remove();
+                                //   // $(leop).attr('id', 'cmbCourier' + key);
+
+
+
+
+                                //});
+
+
+
+
+                                st = elem[j].start_time.Hours + ":" + (elem[j].start_time.Minutes < 10 ? "0" + elem[j].start_time.Minutes : elem[j].start_time.Minutes);
+                                et = elem[j].end_time.Hours + ":" + (elem[j].end_time.Minutes < 10 ? "0" + elem[j].end_time.Minutes : elem[j].end_time.Minutes);
+                                var startTime2 = moment(st, "HH:mm");
+                                var endTime2 = moment(et, "HH:mm");
+                                var duration2 = moment.duration(endTime2.diff(startTime2));
+                                var hours2 = duration2.asHours();
+                                $(this).next().find(".clsStartTime").val(st);
+                                $(this).next().find(".clsSLAType").val(hours2).trigger('change');
+                                $(this).next().find(".clsEndTime").val(et);
+                                $(this).next().find(".clsShipmentType").val(elem[j].ShipmentTypeId).trigger('change');
+                                $(this).next().find(".clsVehicleType").val(elem[j].VehicleTypeId).trigger('change');
+                                $(this).next().find(".clsLeopard").val(elem[j].LeopardID).trigger('change');
+
+                                var $item = $(this).next().find(".btnAddDay")
+
+                                $item.removeClass("btnAddDay");
+                                $item.addClass("btnSubDay");
+
+                            }
+                        }
+
+
+
+
+                    }
+                    else
+                    {
+                        $("#cb" + i).prop("checked", false);
+                        $("#txtSTime" + i).val('');
+                        $("#txtETime" + i).val('');
+                    }
+                    //$.each(result.ClntCalendarDetail, function (key, value) {
+                    //
+                    //    if (dayName.toUpperCase() == value.day)
+                    //    {
+                    //        $("#treemultiselect-0-" + i).prop('checked', true).trigger("change");
+
+                    //    }
+                    //});
+
+                    $("#tblPickUpdays>tbody>tr").on('click', '.btnSubDay', function (e) {
+
+
+                        $(this).closest('tr').remove();
+
+
+
+
+                        $('#tblPickUpdays > tbody > tr').each(function (key) {
+                            $(this).attr("id", "row" + key);
+                            var Tid = $(this).find(".TID");
+                            var DayName = $(this).find(".dayname");
+                            var sTime = $(this).find(".clsStartTime");
+                            var eTime = $(this).find(".clsEndTime");
+                            var button = $(this).find(".btnAddDay");
+
+
+
+
+
+                            $(Tid).attr('name', 'ClntCalendarDetail[' + key + '].id');
+                            $(DayName).attr('name', 'ClntCalendarDetail[' + key + '].day');
+                            $(sTime).attr('name', 'ClntCalendarDetail[' + key + '].start_time');
+                            $(eTime).attr('name', 'ClntCalendarDetail[' + key + '].end_time');
+
+
+                            $(button).attr('id', 'btnAddDay' + key);
+                            $(Tid).attr('id', 'cb' + key);
+
+
+
+                        });
+
+
+
+
+
+
+                    });
+
+
+
+
+
+                    // $("input.section[type=checkbox]").trigger('Change');
+                });
+
+
+
+                $('#tblPickUpdays > tbody > tr').each(function (key) {
+                    $(this).attr("id", "row" + key);
+                    var Tid = $(this).find(".TID");
+                    var DayName = $(this).find(".dayname");
+                    var sTime = $(this).find(".clsStartTime");
+                    var eTime = $(this).find(".clsEndTime");
+                    var leop = $(this).find(".clsLeopard");
+                    var button = $(this).find(".btnAddDay");
+
+
+
+
+
+                    $(Tid).attr('name', 'ClntCalendarDetail[' + key + '].id');
+                    $(DayName).attr('name', 'ClntCalendarDetail[' + key + '].day');
+                    $(sTime).attr('name', 'ClntCalendarDetail[' + key + '].start_time');
+                    $(eTime).attr('name', 'ClntCalendarDetail[' + key + '].end_time');
+                    $(leop).attr('name', 'ClntCalendarDetail[' + key + '].Cour_id');
+
+
+                    $(button).attr('id', 'btnAddDay' + key);
+                    $(Tid).attr('id', 'cb' + key);
+
+
+
+                });
+            }
+            else
+            {
+                $("#sTime").val('');
+                $("#eTime").val('');
+                $('#tblPickUpdays > tbody >tr').remove();
+
+            }
+
+        }
+
+
+    }
+    function CallBackGetCouriers(result) {
+        
+      //  CouriersData = result;
+
+          CouriersData = $.map(result, function (obj) {
+            obj.id = obj.CourierId; // replace pk with your identifier
+            obj.text = obj.CourierNameWithID;
+            return obj;
+        });
+
+        $("#ddlCourier").html('').select2();
+        $('#ddlCourier').select2({ data: CouriersData });
+
+
+
+        BindLeopardDDL(null);
+    
+      
+        
+
+    }
+    function BindVehicleTypeDDL(id) {
+
+        $.each(VehicleData, function (data, value) {
+
+            $('#cmbVType' + id).append($("<option></option>").val(value.VID).html(value.VName));
+        });
+
+     /*   var $VehicleTypeddl = $('#cmbVType' + id).select2();
+       // VehicleData.unshift({ VID: '0', VName: '-- Select --' })
+        var VTSource = $.map(VehicleData, function (obj) {
+            obj.id = obj.VID; // replace pk with your identifier
+            obj.text = obj.VName;
+            return obj;
+        });
+
+        $VehicleTypeddl.html('').select2();
+        $VehicleTypeddl.select2({ data: VTSource });
+       // $VehicleTypeddl.on("change", function (e) { ChangeVType(e) });
+       */
+
+    }
+    function BindLeopardDDL(id = null) {
+        /*
+        $('.clsLeopard').html('');
+        $.each(CouriersData, function (data, value) {
+
+            $('.clsLeopard').append($("<option></option>").val(value.CourierId).html(value.CourierNameWithID));
+        });
+       */
+        
+        //var cour_data = $.map(CouriersData, function (obj) {
+        //    obj.id = obj.CourierId; // replace pk with your identifier
+        //    obj.text = obj.CourierNameWithID;
+        //    return obj;
+        //});
+
+      
+      
+
+
+
+        if (id != null)
+        {
+            var $ddlLeopard = $("#" + id).select2();
+            $ddlLeopard.html('').select2();
+            $ddlLeopard.select2({ data: CouriersData });
+        }
+        else
+        {
+
+         var $ddlLeopard = $('.clsLeopard').select2();
+      //  CouriersData.unshift({ CourierId: '', CourierNameWithID: '-- Please Select --' })
+          $(".clsLeopard").html('').select2();
+            $ddlLeopard.select2({ data: CouriersData });
+        }
+           
+         
+       
+    }
+    function ChangeMainCourier(e) {
+        var mCID = e.target.value;
+        $(".clsLeopard").val(mCID).trigger('change');
+    }
+</script>

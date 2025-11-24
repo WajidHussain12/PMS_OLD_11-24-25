@@ -1,0 +1,756 @@
+﻿@model Models.ClientModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Client Profile";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="modern-container">
+    <form id="myform" name="myform" enctype="multipart/form-data" data-parsley-priority-enabled="false">
+        
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="header-content">
+                <div class="header-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="header-text">
+                    <h1 class="page-title">Client Setup List</h1>
+                    <p class="page-subtitle">Manage and view all registered clients</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Card -->
+        <div class="modern-card">
+            <div class="card-body-custom">
+                
+                <!-- Filter Section -->
+                <div class="filter-section">
+                    <div class="filter-header">
+                        <i class="fas fa-filter"></i>
+                        <span>Filter Options</span>
+                    </div>
+                    <div class="filter-content">
+                        <div class="form-group-modern">
+                            <label class="form-label-modern">
+                                <i class="fas fa-map-marker-alt"></i>
+                                Client City
+                            </label>
+                            @Html.DropDownListFor(x => Model.CityId, 
+                                new SelectList(Model.CityList, "CityId", "CityNameWithID"), 
+                                "-- Select City --", 
+                                new { 
+                                    @id = "ddlCity", 
+                                    @Class = "form-control-modern", 
+                                    @required = "", 
+                                    @data_parsley_error_message = "City is required", 
+                                    @data_parsley_errors_container = "#errorCityName" 
+                                })
+                            <span id="errorCityName" class="error-message"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Table Section -->
+                <div class="table-section">
+                    <div class="table-header">
+                        <div class="table-info">
+                            <i class="fas fa-table"></i>
+                            <span>Client Records</span>
+                        </div>
+                        @* <div class="table-actions">
+                            <button type="button" class="btn-icon" title="Refresh">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                            <button type="button" class="btn-icon" title="Export">
+                                <i class="fas fa-download"></i>
+                            </button>
+                        </div> *@
+                    </div>
+                    
+                    <div class="table-responsive-modern">
+                        <table id="tblRegularPickupData" class="modern-table">
+                            <thead>
+                                <tr>
+                                    <th class="col-expand"></th>
+                                    <th class="col-id">ID</th>
+                                    <th class="col-client-id">Client ID</th>
+                                    <th class="col-name">Client Name</th>
+                                    <th class="col-address">Address</th>
+                                    <th class="col-person">Contact Person</th>
+                                    <th class="col-phone">Contact Cell</th>
+                                    <th class="col-courier">Courier</th>
+                                    <th class="col-action"></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data will be populated via DataTables -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </form>
+</div>
+
+<style>
+    /* ============================================
+       Modern Container & Reset
+    ============================================ */
+    .modern-container {
+        padding: 25px;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        min-height: 100vh;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    /* ============================================
+       Page Header
+    ============================================ */
+    .page-header {
+        background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .page-header::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(45deg, #FFC107 0%, transparent 70%);
+        opacity: 0.1;
+        z-index: 0;
+    }
+
+    .header-content {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .header-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #FFC107 0%, #FFD54F 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        color: #000;
+        box-shadow: 0 4px 15px rgba(255, 193, 7, 0.4);
+    }
+
+    .header-text {
+        flex: 1;
+    }
+
+    .page-title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #FFC107;
+        margin: 0;
+        letter-spacing: -0.5px;
+    }
+
+    .page-subtitle {
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.7);
+        margin: 5px 0 0 0;
+    }
+
+    /* ============================================
+       Modern Card
+    ============================================ */
+    .modern-card {
+        background: #ffffff;
+        border-radius: 15px;
+        box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .modern-card:hover {
+        box-shadow: 0 8px 35px rgba(0, 0, 0, 0.12);
+    }
+
+    .card-body-custom {
+        padding: 0;
+    }
+
+    /* ============================================
+       Filter Section
+    ============================================ */
+    .filter-section {
+        background: #f8f9fa;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .filter-header {
+        padding: 20px 30px;
+        background: linear-gradient(135deg, #FFC107 0%, #FFD54F 100%);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        color: #000;
+        font-size: 16px;
+    }
+
+    .filter-header i {
+        font-size: 18px;
+    }
+
+    .filter-content {
+        padding: 25px 30px;
+    }
+
+    .form-group-modern {
+        margin-bottom: 0;
+    }
+
+    .form-label-modern {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 10px;
+        font-size: 14px;
+    }
+
+    .form-label-modern i {
+        color: #FFC107;
+        font-size: 16px;
+    }
+
+    .form-control-modern {
+        width: 100%;
+        padding: 12px 18px;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        font-size: 14px;
+        color: #212529;
+        background: #ffffff;
+        transition: all 0.3s ease;
+        font-weight: 500;
+    }
+
+    .form-control-modern:focus {
+        outline: none;
+        border-color: #FFC107;
+        box-shadow: 0 0 0 4px rgba(255, 193, 7, 0.1);
+        background: #fffef5;
+    }
+
+    .error-message {
+        display: block;
+        color: #dc3545;
+        font-size: 12px;
+        margin-top: 5px;
+        font-weight: 500;
+    }
+
+    /* ============================================
+       Table Section
+    ============================================ */
+    .table-section {
+        padding: 0;
+    }
+
+    .table-header {
+        padding: 20px 30px;
+        background: #f8f9fa;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .table-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        color: #212529;
+        font-size: 16px;
+    }
+
+    .table-info i {
+        color: #FFC107;
+        font-size: 18px;
+    }
+
+    .table-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-icon {
+        width: 38px;
+        height: 38px;
+        border: none;
+        background: #ffffff;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: #6c757d;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-icon:hover {
+        background: #FFC107;
+        color: #000;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+    }
+
+    /* ============================================
+       Modern Table
+    ============================================ */
+    .table-responsive-modern {
+        overflow-x: auto;
+        padding: 20px 30px 30px 30px;
+    }
+
+    .modern-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 14px;
+    }
+
+    .modern-table thead tr {
+        background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+    }
+
+    .modern-table thead th {
+        padding: 16px 12px;
+        text-align: left;
+        font-weight: 600;
+        color: #FFC107;
+        border: none;
+        white-space: nowrap;
+        font-size: 13px;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+
+    .modern-table thead th:first-child {
+        border-top-left-radius: 10px;
+    }
+
+    .modern-table thead th:last-child {
+        border-top-right-radius: 10px;
+    }
+
+    .modern-table tbody tr {
+        background: #ffffff;
+        transition: all 0.3s ease;
+    }
+
+    .modern-table tbody tr:hover {
+        background: #fffef5;
+        box-shadow: 0 2px 8px rgba(255, 193, 7, 0.15);
+        transform: scale(1.01);
+    }
+
+    .modern-table tbody td {
+        padding: 14px 12px;
+        border-bottom: 1px solid #e9ecef;
+        color: #495057;
+        font-weight: 500;
+    }
+
+    .modern-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Column Specific Styles */
+    .col-expand {
+        width: 40px;
+        text-align: center;
+    }
+
+    .col-id {
+        width: 60px;
+    }
+
+    .col-client-id {
+        width: 100px;
+        font-weight: 600;
+        color: #212529;
+    }
+
+    .col-name {
+        min-width: 180px;
+        font-weight: 600;
+        color: #000;
+    }
+
+    .col-address {
+        min-width: 200px;
+        max-width: 300px;
+    }
+
+    .col-person {
+        min-width: 150px;
+    }
+
+    .col-phone {
+        min-width: 130px;
+        font-family: 'Courier New', monospace;
+        color: #0066cc;
+    }
+
+    .col-courier {
+        min-width: 120px;
+    }
+
+    .col-action {
+        width: 50px;
+        text-align: center;
+    }
+
+    /* Details Control */
+    td.details-control {
+        background: url('/PMS/Assets/Icons/details_open.png') no-repeat center center;
+        background-size: 20px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    td.details-control:hover {
+        background-color: #FFC107;
+        opacity: 0.8;
+    }
+
+    tr.shown td.details-control {
+        background: url('/PMS/Assets/Icons/details_close.png') no-repeat center center;
+        background-size: 20px;
+        background-color: #FFC107;
+    }
+
+    /* ============================================
+       Responsive Design
+    ============================================ */
+    @@media (max-width: 1200px) {
+        .modern-container {
+            padding: 20px;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .modern-container {
+            padding: 15px;
+        }
+
+        .page-header {
+            padding: 20px;
+        }
+
+        .header-content {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .page-title {
+            font-size: 24px;
+        }
+
+        .filter-content {
+            padding: 20px;
+        }
+
+        .table-header {
+            flex-direction: column;
+            gap: 15px;
+            align-items: flex-start;
+        }
+
+        .table-responsive-modern {
+            padding: 15px;
+        }
+
+        .modern-table {
+            font-size: 13px;
+        }
+
+        .modern-table thead th,
+        .modern-table tbody td {
+            padding: 10px 8px;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .page-title {
+            font-size: 20px;
+        }
+
+        .page-subtitle {
+            font-size: 12px;
+        }
+
+        .header-icon {
+            width: 50px;
+            height: 50px;
+            font-size: 24px;
+        }
+
+        .table-responsive-modern {
+            padding: 10px;
+        }
+    }
+
+    /* ============================================
+       Animations
+    ============================================ */
+    @@keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .modern-card {
+        animation: fadeInUp 0.5s ease;
+    }
+
+    /* DataTables Integration Overrides */
+    .dataTables_wrapper .dataTables_length select,
+    .dataTables_wrapper .dataTables_filter input {
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        padding: 8px 12px;
+        transition: all 0.3s ease;
+    }
+
+    .dataTables_wrapper .dataTables_length select:focus,
+    .dataTables_wrapper .dataTables_filter input:focus {
+        outline: none;
+        border-color: #FFC107;
+        box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.1);
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+        border-radius: 6px;
+        margin: 0 3px;
+        border: none !important;
+        background: #f8f9fa !important;
+        color: #212529 !important;
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+        background: #FFC107 !important;
+        color: #000 !important;
+    }
+
+    .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+        background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%) !important;
+        color: #FFC107 !important;
+    }
+</style>
+
+
+
+<script type="text/javascript">
+    var CityID =  @Model.User.CityID;
+    var childTableHTML;
+
+    $(function () {
+        var $ddlCity = $('#ddlCity').select2({ casesensitive: false });
+        $ddlCity.on("change", function (e) { ChangeSaleCity(e) });
+        $ddlCity.val(CityID).trigger("change");
+
+         $("#tblRegularPickupData").on('click', '.clsEdit', function (e) {
+            
+            var ID = $(this).attr("id");
+
+             window.location.href = '@Url.Action("Index", "Client")' + '?recordId=' + ID;
+
+        });
+
+    });
+
+    function ChangeSaleCity(e) {
+
+        CityID = e.target.value;
+      LoadClients();
+    }
+    //function format(d) {
+    //    debugger
+    //    // `d` is the original data object for the row
+    //    actionName = "/GetClientCalendarInfo";
+    //    ControllerName = "/Client";
+    //    areaName = "";
+    //    var param = "tranID=" + d.Trans_Id;
+    //    GetData(areaName, ControllerName, actionName, param, CallBackGetClientCalendarInfo, undefined, 'json', false);
+
+
+    //    return ;
+    //}
+
+    function LoadClients() {
+
+
+        if (CityID != 0)
+        {
+
+            var param = "cityId=" + CityID ;
+            var table =  $('#tblRegularPickupData').DataTable({
+                "ordering": false,
+                "pageLength": 25,
+
+                // dom: 'Bfrtip',"buttons": [ 'excel'],
+                ajax: {
+                    url: "@Url.Action("GetRegularPickupList", "Client")" + "?" + param,
+                    dataSrc: ''
+                },
+
+                destroy: true,
+                fnClearTable: true,
+                columns: [
+                    {
+                        "className": 'details-control',
+                        "orderable": false,
+                        "data": null,
+                        "defaultContent": ''
+                    },
+                    { data: 'Trans_Id', "visible": false, "searchable": false },
+                    { data: 'CLNT_ID' },
+                    { data: 'CLNT_NAME' },
+                    { data: 'ADDRESS' },
+                    { data: 'CONT_PERSON1' },
+                    { data: 'Cell1' },
+                    { data: 'Cour_id' },
+
+                    {
+                        "render": function (data, type, item, meta) {
+                            return "<button type='button' class='btn  button-bg clsEdit'  id='" + item.Trans_Id + "' href=''   value='Edit' title='Edit'><i class='fa fa-pencil fa-pencil-alt'></i></button>";
+
+
+                        }
+                    }
+
+
+                ]
+            });
+            $('#tblRegularPickupData tbody').on('click', 'td.details-control', function () {
+                
+                var tr = $(this).closest('tr');
+                var row = table.row(tr);
+
+                if (row.child.isShown())
+                {
+                    // This row is already open - close it
+                    row.child.hide();
+                    tr.removeClass('shown');
+                }
+                else
+                {
+                    var param = "tranID=" + row.data().Trans_Id;
+                    $.ajax({
+                        type: 'get',
+                        url: "@Url.Action("GetClientCalendarInfo", "Client")" + "?" + param,
+                        dataType: 'json',
+                        async: false,
+                        //beforeSend: function () {
+
+                        //    waitingDialog.show('Please Wait...');
+
+                        //},
+                        //complete: function () {
+                        //    waitingDialog.hide();
+                        //},
+                        success: function (returnValue) {
+
+
+                            //if (callback != undefined) {
+                            //    callback(returnValue, callbackparameter);
+                            //}
+                            childTableHTML = AttachCalendarDetail(returnValue)
+                        },
+                        error: function (req, status, error) {
+
+                            // DisplayPopUp(req.responseText, 'error', 'Error');
+                            swal({
+                                title: "Error",
+                                text: req.responseText.substr(52, 185),
+                                type: "error"
+                            });
+                            return false;
+                        }
+                    });
+                    // Open this row
+                   // row.child(format(row.data())).show();
+                    row.child(childTableHTML).show();
+                    tr.addClass('shown');
+                }
+            });
+        }
+    }
+
+
+    function AttachCalendarDetail(result) {
+        
+        var childtable = "";
+        if (result != null) {
+
+            var childDetailObj = result;
+
+            childtable += "<center><table style='background-color: #f9f7f7;width: 25%;' id='tblChildDetail" + childDetailObj[0].client_p_id + "'  class='table table-bordered' >";
+            childtable += "<thead ><tr>";
+            childtable += "<th>Day</th>";
+            childtable += "<th>Start Time</th>";
+            childtable += "<th>End Time</th>";
+            childtable += "</tr></thead>";
+
+
+
+
+            for (var rowDetail = 0; rowDetail < childDetailObj.length; rowDetail++) {
+                var stTime = (childDetailObj[rowDetail].start_time.Hours < 10 ? "0" + childDetailObj[rowDetail].start_time.Hours : childDetailObj[rowDetail].start_time.Hours) + ":" + (childDetailObj[rowDetail].start_time.Minutes < 10 ? "0" + childDetailObj[rowDetail].start_time.Minutes : childDetailObj[rowDetail].start_time.Minutes);
+                var ending = (childDetailObj[rowDetail].end_time.Hours < 10 ? "0" + childDetailObj[rowDetail].end_time.Hours : childDetailObj[rowDetail].end_time.Hours) + ":" + (childDetailObj[rowDetail].end_time.Minutes < 10 ? "0" + childDetailObj[rowDetail].end_time.Minutes : childDetailObj[rowDetail].end_time.Minutes);
+                childtable += "<tr>";
+                childtable += "<td>" + childDetailObj[rowDetail].day + "</td>";
+                
+                childtable += "<td>" + stTime + "</td>";
+                childtable += "<td>" + ending + "</td></tr>";
+            }
+
+
+
+
+            childtable += "</table></center>";
+            //$('#tblListJVDetail tbody tr td').append(childtable);
+        }
+        else {
+            childtable = "";
+        }
+
+        return childtable;
+    }
+
+</script>

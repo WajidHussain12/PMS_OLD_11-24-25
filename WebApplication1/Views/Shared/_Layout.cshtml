@@ -1,0 +1,692 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - PMS</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.css" />
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link href="~/Assets/Select2_v_4.0.6/select2.min.css" rel="stylesheet" />
+    <link href="~/Assets/Bootstrap_v_4.1.1/bootstrap-datetimepicker.min.css" rel="stylesheet" />
+    <link href="~/Assets/TimePicker/bootstrap-timepicker.css" rel="stylesheet" />
+    <script src="~/Assets/jquery_v_3.3.1/jquery-3.3.1.min.js"></script>
+    <script src="~/Assets/jquery_v_3.3.1/jquery-ui.min.js"></script>
+    <script src="~/Assets/Bootstrap_v_4.1.1/bootstrap.min.js"></script>
+    <link href="~/Assets/Dataparsley_v_2.8.1/parsely.css" rel="stylesheet" />
+    <link href="~/Assets/DataTable_v_1.10.16/dataTables.bootstrap4.min.css" rel="stylesheet" />
+    <link href="~/Assets/DataTable_v_1.10.16/dataTables.tableTools.min.css" rel="stylesheet" />
+    <link href="~/Assets/fontawesome-free-5.2.0-web/css/all.css" rel="stylesheet" />
+    <script src="~/Assets/MaskedTextbox/jquery.inputmask.bundle.js"></script>
+
+    <style>
+        /* ============================================
+               Global Body Styling
+            ============================================ */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            padding-bottom: 70px;
+        }
+
+        /* ============================================
+               Loader Styling
+            ============================================ */
+        .loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .loader-image {
+            width: 80px;
+            height: 80px;
+            -webkit-animation: spin 1.5s linear infinite;
+            animation: spin 1.5s linear infinite;
+            filter: drop-shadow(0 0 20px rgba(255, 193, 7, 0.6));
+        }
+
+        @@-webkit-keyframes spin {
+            0% {
+                -webkit-transform: rotate(0deg);
+            }
+
+            100% {
+                -webkit-transform: rotate(360deg);
+            }
+        }
+
+        @@keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* ============================================
+               Modern Navigation Bar
+            ============================================ */
+        #navbar_top {
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%) !important;
+            border-bottom: 3px solid #FFC107 !important;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            padding: 12px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+        }
+
+        .navbar-brand {
+            transition: all 0.3s ease;
+        }
+
+            .navbar-brand:hover {
+                transform: scale(1.05);
+            }
+
+            .navbar-brand img {
+                filter: drop-shadow(0 2px 8px rgba(255, 193, 7, 0.4));
+            }
+
+        /* ============================================
+               Navigation Links
+            ============================================ */
+        .navbar-nav .nav-item {
+            margin: 0 5px;
+        }
+
+        .nav-link-button {
+            position: relative;
+            padding: 10px 20px !important;
+            background: rgba(255, 255, 255, 0.1);
+            color: #FFC107 !important;
+            border: 2px solid rgba(255, 193, 7, 0.3);
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+            .nav-link-button i {
+                margin-right: 8px;
+                font-size: 16px;
+            }
+
+            .nav-link-button::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: -100%;
+                width: 100%;
+                height: 100%;
+                background: linear-gradient(135deg, #FFC107 0%, #FFD54F 100%);
+                transition: left 0.3s ease;
+                z-index: -1;
+            }
+
+            .nav-link-button:hover {
+                color: #000 !important;
+                border-color: #FFC107;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 15px rgba(255, 193, 7, 0.4);
+            }
+
+                .nav-link-button:hover::before {
+                    left: 0;
+                }
+
+        .activeButton {
+            background: linear-gradient(135deg, #FFC107 0%, #FFD54F 100%) !important;
+            color: #000 !important;
+            border-color: #FFC107;
+            box-shadow: 0 4px 15px rgba(255, 193, 7, 0.4);
+        }
+
+            .activeButton::before {
+                left: 0;
+            }
+
+            .activeButton:hover {
+                background: linear-gradient(135deg, #FFD54F 0%, #FFC107 100%) !important;
+                color: #000 !important;
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px rgba(255, 193, 7, 0.6);
+            }
+
+        /* ============================================
+               User Dropdown
+            ============================================ */
+        .nav-item.dropdown .nav-link {
+            color: #FFC107 !important;
+            font-size: 28px;
+            transition: all 0.3s ease;
+            padding: 5px 15px;
+        }
+
+            .nav-item.dropdown .nav-link:hover {
+                color: #FFD54F !important;
+                transform: scale(1.1);
+            }
+
+        .dropdown-menu {
+            display: none;
+            transition: all 0.3s ease;
+        }
+
+            .dropdown-menu .nav-link {
+                padding: 10px 20px;
+                color: #212529 !important;
+                transition: all 0.3s ease;
+                border-radius: 0;
+                font-weight: 500;
+                font-size: 14px;
+                display: flex !important;
+                align-items: center;
+            }
+
+                .dropdown-menu .nav-link i {
+                    margin-right: 10px;
+                    width: 16px;
+                    display: inline-block;
+                    text-align: center;
+                }
+
+                .dropdown-menu .nav-link:hover {
+                    background: linear-gradient(135deg, #FFC107 0%, #FFD54F 100%);
+                    color: #000 !important;
+                    padding-left: 25px;
+                }
+
+        .dropdown-divider {
+            margin: 8px 0;
+            border-top: 1px solid #e9ecef;
+        }
+
+        /* ============================================
+               Container Adjustments
+            ============================================ */
+        body > .container {
+            max-width: 100%;
+            padding: 0;
+            margin: 0;
+        }
+
+        main.pb-3 {
+            padding-bottom: 20px !important;
+            min-height: calc(100vh - 150px);
+        }
+
+        /* ============================================
+               Footer Styling
+            ============================================ */
+        .footer {
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%) !important;
+            border-top: 3px solid #FFC107 !important;
+            padding: 15px 0;
+            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
+            z-index: 1020;
+        }
+
+            .footer .container {
+                color: #FFC107;
+                font-weight: 600;
+                font-size: 14px;
+                text-align: center;
+                letter-spacing: 0.5px;
+            }
+
+            .footer i {
+                margin-right: 5px;
+            }
+
+        /* ============================================
+               Navbar Toggle Button
+            ============================================ */
+        .navbar-toggler {
+            border: 2px solid #FFC107;
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+            .navbar-toggler:hover {
+                background: rgba(255, 193, 7, 0.1);
+                border-color: #FFD54F;
+            }
+
+        .navbar-toggler-icon {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23FFC107' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+        }
+
+        /* ============================================
+               Responsive Design - FIXED
+            ============================================ */
+        @@media (max-width: 992px) {
+            #navbar_top {
+                padding: 10px 0;
+            }
+            /* Collapse background */
+            .navbar-collapse {
+                background: rgba(0, 0, 0, 0.98);
+                padding: 20px;
+                border-radius: 10px;
+                margin-top: 15px;
+                border: 2px solid #FFC107;
+            }
+            /* Main navigation items */
+            .navbar-nav:first-child {
+                margin-bottom: 15px;
+                padding-bottom: 15px;
+                border-bottom: 2px solid rgba(255, 193, 7, 0.3);
+            }
+
+            .navbar-nav .nav-item {
+                margin: 8px 0;
+            }
+
+            .nav-link-button {
+                width: 100%;
+                justify-content: flex-start !important;
+                padding: 12px 20px !important;
+
+
+                display: flex !important;
+                align-items: center;
+                justify-content: center;
+            }
+            /* User dropdown in mobile */
+            .navbar-nav.ml-auto {
+                margin-left: 0 !important;
+                padding-top: 15px;
+            }
+
+            .nav-item.dropdown {
+                width: 100%;
+            }
+
+                .nav-item.dropdown .nav-link {
+                    width: 100%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    padding: 12px 20px;
+                    background: rgba(255, 193, 7, 0.1);
+                    border: 2px solid rgba(255, 193, 7, 0.3);
+                    border-radius: 10px;
+                    font-size: 16px;
+                }
+
+                    .nav-item.dropdown .nav-link::after {
+                        margin-left: auto;
+                    }
+            /* Dropdown menu in mobile */
+            .dropdown-menu {
+                position: static !important;
+                float: none;
+                width: 100%;
+                margin-top: 10px !important;
+                transform: none !important;
+                background: rgba(255, 255, 255, 0.95);
+            }
+
+                .dropdown-menu .nav-link {
+                    width: 100%;
+                    padding: 12px 20px !important;
+                }
+
+                    .dropdown-menu .nav-link:hover {
+                        padding-left: 30px !important;
+                    }
+        }
+
+        @@media (max-width: 768px) {
+            body {
+                padding-bottom: 60px;
+            }
+
+            .navbar-brand img {
+                height: 25px;
+            }
+
+            .nav-link-button {
+                font-size: 13px;
+                padding: 10px 15px !important;
+                display: flex !important;
+                align-items: center;
+                justify-content: center;
+            }
+
+                .nav-link-button i {
+                    margin-right: 8px;
+                    font-size: 14px;
+                }
+
+            .footer {
+                padding: 12px 0;
+            }
+
+                .footer .container {
+                    font-size: 12px;
+                }
+
+            main.pb-3 {
+                min-height: calc(100vh - 120px);
+            }
+            /* Mobile dropdown adjustments */
+            .nav-item.dropdown .nav-link {
+                font-size: 14px;
+                padding: 10px 15px;
+            }
+
+            .dropdown-menu .nav-link {
+                font-size: 13px;
+                padding: 10px 15px !important;
+            }
+
+                .dropdown-menu .nav-link i {
+                    font-size: 13px;
+                }
+        }
+
+        /* ============================================
+               Smooth Scrolling
+            ============================================ */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* ============================================
+               Animation Classes
+            ============================================ */
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .navbar-nav {
+            animation: fadeIn 0.5s ease;
+        }
+
+        .dropdown-menu.show {
+            display: block !important;
+        }
+
+        /* ============================================
+               Make dropdown always visible in mobile
+            ============================================ */
+        @@media (max-width: 992px) {
+            .dropdown-menu {
+                display: none !important;
+            }
+
+                .dropdown-menu.show {
+                    display: block !important;
+                }
+            .nav-link-button {
+                justify-content: flex-start !important;
+            }
+        }
+
+        footer.footer.border-top.text-muted.fixed-bottom {
+            padding-bottom: 39px;
+        }
+    </style>
+
+
+    <script>
+        $(function () {
+            var module = sessionStorage.getItem("menu");
+            if (module != undefined && module != null && module != '') {
+                $("ul li a").each(function () {
+                    if ($(this).text().trim() === module.trim()) {
+                        $(this).addClass('activeButton');
+                    }
+                });
+            }
+
+            $('.nav-link-button').on('click', function () {
+                $('.nav-link-button').removeClass('activeButton');
+                $(this).addClass('activeButton');
+                sessionStorage.setItem("menu", $(this).text().trim());
+            });
+
+            // FIXED: Dropdown functionality for mobile
+            if (window.innerWidth <= 992) {
+                // Mobile view
+                $('#navbarDropdownMenuLink').removeAttr('data-toggle');
+
+                $('#navbarDropdownMenuLink').on('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    var $dropdown = $(this).next('.dropdown-menu');
+
+                    if ($dropdown.is(':visible')) {
+                        $dropdown.slideUp(200);
+                        $(this).attr('aria-expanded', 'false');
+                    } else {
+                        $('.dropdown-menu').slideUp(200);
+                        $dropdown.slideDown(200);
+                        $(this).attr('aria-expanded', 'true');
+                    }
+                });
+            }
+
+            // Close mobile menu after clicking navigation link (not dropdown)
+            $('.nav-link-button').on('click', function(){
+                if (window.innerWidth <= 992) {
+                    setTimeout(function() {
+                        $('.navbar-collapse').collapse('hide');
+                    }, 100);
+                }
+            });
+
+            // Close dropdown when clicking outside
+            $(document).on('click', function(e) {
+                if (!$(e.target).closest('.dropdown').length) {
+                    $('.dropdown-menu').slideUp(200);
+                }
+            });
+
+            // Handle window resize
+            $(window).on('resize', function() {
+                if (window.innerWidth > 992) {
+                    $('#navbarDropdownMenuLink').attr('data-toggle', 'dropdown');
+                    $('.dropdown-menu').css('display', '');
+                } else {
+                    $('#navbarDropdownMenuLink').removeAttr('data-toggle');
+                }
+            });
+        });
+    </script>
+</head>
+<body>
+    <header>
+        <nav id="navbar_top" class="navbar navbar-expand-lg navbar-dark">
+            <div class="container-fluid px-4">
+                
+                <!-- Brand Logo -->
+                <a class="navbar-brand flex-grow-1 ml-3" href="@string.Format("{0}://{1}{2}{3}", Context.Request.Scheme, Context.Request.Host, "/PMS", "/Home")" aria-label="PMS">
+                    <img src="~/Assets/Image-resources/250x179.png" height="30" alt="Leopards PMS" />
+                </a>
+
+                <!-- Mobile Toggle Button -->
+                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarContent" 
+                        aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Navigation Content -->
+                <div class="collapse navbar-collapse" id="navbarContent">
+                    <!-- Main Navigation Links -->
+                    <ul class="navbar-nav flex-grow-1 ml-3">
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-button" asp-area="" asp-controller="Client" asp-action="Index">
+                                <i class="fas fa-user-plus"></i> Client Setup
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-button" asp-area="" asp-controller="Client" asp-action="RegularPickupList">
+                                <i class="fas fa-list-alt"></i> Client List
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-button" asp-area="" asp-controller="Shuffling" asp-action="Index">
+                                <i class="fas fa-tasks"></i> Ticket Management
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-button" asp-area="" asp-controller="OnCall" asp-route-sc="1" asp-action="Index">
+                                <i class="fas fa-plus-circle"></i> New Ticket
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-button" asp-area="" asp-controller="TicketReport" asp-action="TicketReportView">
+                                <i class="fas fa-chart-line"></i> Dashboard
+                            </a>
+                        </li>
+                    </ul>
+
+                    <!-- User Profile Dropdown -->
+                    <ul class="navbar-nav ml-auto">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="javascript:void(0); id="navbarDropdownMenuLink"
+                               data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <i class="fa fa-user-circle"></i>
+                                <span class="d-lg-none ml-2">Account</span>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-right" aria-labelledby="navbarDropdownMenuLink">
+                                <a class="nav-link" asp-area="" asp-controller="Login" asp-action="ChangePassword">
+                                    <i class="fas fa-key"></i> Change Password
+                                </a>
+                                <div class="dropdown-divider"></div>
+                                <a class="nav-link" asp-area="" asp-controller="Login" asp-action="Logout">
+                                    <i class="fas fa-sign-out-alt"></i> Log Out
+                                </a>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer border-top text-muted fixed-bottom">
+        <div class="container">
+            <i class="fas fa-copyright"></i> 2021 - Leopards Technology - All Rights Reserved
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="~/Assets/Select2_v_4.0.6/select2.full.js"></script>
+    <script src="~/Assets/Moment_v_2.2.1/moment.js"></script>
+    <script src="~/Assets/Bootstrap_v_4.1.1/bootstrap-datetimepicker.min.js"></script>
+    <script src="~/Assets/TimePicker/bootstrap-timepicker.js"></script>
+    <script src="~/Assets/treeview/js/jquery.tree-multiselect.js"></script>
+    <script src="~/Assets/Custom/Helper.js"></script>
+    <script src="~/Assets/Custom/FetchDataViaAjax.js"></script>
+    <script src="~/Assets/SweetAlert_v_2/sweetalert.min.js"></script>
+    <script src="~/Assets/Dataparsley_v_2.8.1/parsley.js"></script>
+    <script src="~/Assets/DataTable_v_1.10.16/datatables.min.js"></script>
+    <script src="~/Assets/DataTable_v_1.10.16/dataTables.bootstrap4.min.js"></script>
+    <script src="~/Assets/DataTable_v_1.10.16/dataTables.tableTools.min.js"></script>
+
+    <script>
+
+                if (window.innerWidth <= 992) {
+            $('#navbarDropdownMenuLink').removeAttr('data-toggle');
+            // Custom click handler
+        }
+
+        $(function () {
+            $dropdown.slideDown(200);
+                    $(window).on('resize', function() {
+            // Restore Bootstrap behavior on desktop
+        });
+            // Initialize date pickers
+            $('.mydatepicker').datetimepicker({ 
+                date: new Date(), 
+                format: 'DD/MM/YYYY',
+                icons: {
+                    time: 'far fa-clock',
+                    date: 'far fa-calendar',
+                    up: 'fas fa-arrow-up',
+                    down: 'fas fa-arrow-down',
+                    previous: 'fas fa-chevron-left',
+                    next: 'fas fa-chevron-right',
+                    today: 'fas fa-calendar-check',
+                    clear: 'far fa-trash-alt',
+                    close: 'far fa-times-circle'
+                }
+            });
+
+            $('.timepicker').datetimepicker({ 
+                format: 'HH:mm',
+                icons: {
+                    time: 'far fa-clock',
+                    up: 'fas fa-arrow-up',
+                    down: 'fas fa-arrow-down',
+                    previous: 'fas fa-chevron-left',
+                    next: 'fas fa-chevron-right'
+                }
+            });
+
+            // Show loader on AJAX requests
+            $(document).ajaxStart(function() {
+                $(".loader").fadeIn(200);
+            });
+
+            $(document).ajaxStop(function() {
+                $(".loader").fadeOut(200);
+            });
+        });
+
+        // Hide loader on page load
+        $(window).on("load", function (e) {
+            $(".loader").fadeOut(300);
+        });
+    </script>
+
+    <!-- Loader -->
+    <div class="loader" style="display: none;">
+        <img class="loader-image" src="~/Images/Navigator.png" alt="Loading..." />
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,1359 @@
+﻿@model Models.CallPickupModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Call Pickup";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="modern-container">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="header-content">
+            <div class="header-icon">
+                <i class="fas fa-phone-volume"></i>
+            </div>
+            <div class="header-text">
+                <h1 class="page-title">On Call Pickup</h1>
+                <p class="page-subtitle">Create and manage on-demand pickup requests</p>
+            </div>
+        </div>
+    </div>
+
+    <form id="myform" name="myform" enctype="multipart/form-data" data-parsley-priority-enabled="false">
+
+        <!-- Main Content Card -->
+        <div class="modern-card card">
+            <div class="card-body-modern card-body">
+
+                <!-- Pickup Type Selection -->
+                <div class="pickup-type-section">
+                    <div class="type-selector-wrapper">
+                        <div class="type-option">
+                            <input type="radio" id="rdSetForm1" name="SetForm" checked="checked" value="1" class="type-radio">
+                            <label for="rdSetForm1" class="type-label">
+                                <i class="fas fa-building"></i>
+                                <span>Corporate</span>
+                            </label>
+                        </div>
+                        <div class="type-option">
+                            <input type="radio" id="rdSetForm" name="SetForm" value="2" class="type-radio">
+                            <label for="rdSetForm" class="type-label">
+                                <i class="fas fa-money-bill-wave"></i>
+                                <span>Cash</span>
+                            </label>
+                        </div>
+
+                        <!-- NEW: Add Ecom Option -->
+                        <div class="type-option">
+                            <input type="radio" id="rdSetFormEcom" name="SetForm" value="4" class="type-radio">
+                            <label for="rdSetFormEcom" class="type-label">
+                                <i class="fas fa-shopping-cart"></i>
+                                <span>E-Commerce</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Client Information Section -->
+                <div class="section-wrapper">
+                    <div class="section-header">
+                        <i class="fas fa-user-circle"></i>
+                        <span>Client Information</span>
+                    </div>
+                    <div class="section-content">
+
+                        <!-- Row 1: City, Client, Pickup City, Pickup Date -->
+                        <div class="form-row row">
+                            <div class="form-group-modern form-group col-md-3">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    Client City <span class="required">*</span>
+                                </label>
+                                @Html.DropDownListFor(x => Model.req_city_id,
+                                new SelectList(Model.CityList, "CityId", "CityNameWithID"),
+                                                                "--Select Request City--",
+                                                                new { @id = "ddlRCity", @Class = "form-control form-control-modern", @style = "width:100%", @required = "", @data_parsley_error_message = "Request City is required", @data_parsley_errors_container = "#errorReqCityName" })
+                                <span id="errorReqCityName" class="error-message"></span>
+                            </div>
+
+                            <div id="divClient" hidden class="form-group-modern form-group col-md-3">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-user-tie"></i>
+                                    Client <span class="required">*</span>
+                                </label>
+                                @Html.DropDownListFor(x => Model.ClientId,
+                                                                Enumerable.Empty<SelectListItem>(),
+                                                                "-- Select Client --",
+                                                                new { @id = "ddlClient", @class = "form-control form-control-modern", @style = "Width:100%;", @required = "", @data_parsley_error_message = "Client is required", @data_parsley_errors_container = "#errorClient" })
+                                <span id="errorClient" class="error-message"></span>
+                            </div>
+
+                            <div id="divPCity" hidden class="form-group-modern form-group col-md-3">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-city"></i>
+                                    Pickup City <span class="required">*</span>
+                                </label>
+                                @Html.DropDownListFor(x => Model.pick_city_id,
+                                                                new SelectList(Model.CityList, "CityId", "CityNameWithID"),
+                                                                "--Select Pickup City--",
+                                                                new { @id = "ddlPCity", @Class = "form-control form-control-modern", @style = "width:100%", @required = "", @data_parsley_error_message = "Pickup City is required", @data_parsley_errors_container = "#errorPCityName" })
+                                <span id="errorPCityName" class="error-message"></span>
+                            </div>
+
+                            <div class="form-group-modern form-group col-md-3">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-calendar-day"></i>
+                                    Pickup Date <span class="required">*</span>
+                                </label>
+                                @Html.TextBoxFor(x => x.PickupDate, null,
+                                                                new { @id = "pickUpDate", @class = "LockBackAndForward1days form-control form-control-modern", @placeholder = "DD/MM/YYYY" })
+                            </div>
+                        </div>
+
+                        <!-- Row 2: Contact Details -->
+                        <div class="form-row row">
+                            <div class="form-group-modern form-group col-md-4">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-phone"></i>
+                                    Contact Cell <span class="required">*</span>
+                                </label>
+                                @Html.TextBoxFor(x => x.CP_Cell, null,
+                                                                new { @id = "txtContactPersonCell", @class = "form-control form-control-modern", @placeholder = "0300-1234567" })
+                            </div>
+
+                            <div class="form-group-modern form-group col-md-4">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-user"></i>
+                                    Contact Person <span class="required">*</span>
+                                </label>
+                                @Html.TextBoxFor(x => x.CP_Name, null,
+                                                                new { @id = "txtContactPerson", @required = "", @class = "form-control form-control-modern", @placeholder = "Contact Person Name" })
+                            </div>
+
+                            <div class="form-group-modern form-group col-md-4">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-envelope"></i>
+                                    Contact Email
+                                </label>
+                                @Html.TextBoxFor(x => x.CP_Email, null,
+                                                                new { @id = "txtContactPersonEmail", @class = "form-control form-control-modern", @placeholder = "example@email.com" })
+                                <span class="error-message" id="errorEmail"></span>
+                            </div>
+                        </div>
+
+                        <!-- Row 3: Address & Landmark -->
+                        <div class="form-row row">
+                            <div class="form-group-modern form-group col-md-8">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-location-dot"></i>
+                                    Address <span class="required">*</span>
+                                </label>
+                                @Html.TextBoxFor(x => x.Address, null,
+                                                                new { @id = "txtAddress", @class = "form-control form-control-modern", @placeholder = "Complete Address" })
+                            </div>
+
+                            <div class="form-group-modern form-group col-md-4">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-map-pin"></i>
+                                    Landmark
+                                </label>
+                                @Html.TextBoxFor(x => x.LandMark, null,
+                                                                new { @id = "txtLandMark", @class = "form-control form-control-modern", @placeholder = "Nearby Landmark" })
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Shipment Details Section -->
+                <div class="section-wrapper">
+                    <div class="section-header">
+                        <i class="fas fa-box"></i>
+                        <span>Shipment Details</span>
+                    </div>
+                    <div class="section-content">
+
+                        <!-- Row 1: Shipment Info -->
+                        <div class="form-row row">
+                            <div class="form-group-modern form-group col-md-3">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-boxes"></i>
+                                    Shipment Type <span class="required">*</span>
+                                </label>
+                                @Html.DropDownListFor(x => x.shipment_category_id,
+                                                                new List<SelectListItem> {
+                                                                new SelectListItem{ Text="Heavy", Value = "1" },
+                                                                new SelectListItem{ Text="Document", Value = "2" }
+                                                                },
+                                                                "-- Select Category --",
+                                                                new { @id = "ddlCategory", @class = "form-control form-control-modern", @style = "Width:100%;", @required = "", @data_parsley_error_message = "Category is required", @data_parsley_errors_container = "#errorCat" })
+                                <span id="errorCat" class="error-message"></span>
+                            </div>
+
+                            <div class="form-group-modern form-group col-md-3">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-truck"></i>
+                                    Vehicle Type <span class="required">*</span>
+                                </label>
+                                @Html.DropDownListFor(x => Model.vehicle_type_id,
+                                                                new SelectList(Model.vehicleList, "VID", "VName"),
+                                                                "--Select Vehicle--",
+                                                                new { @id = "ddlVehicleType", @Class = "form-control form-control-modern", @style = "width:100%", @required = "", @data_parsley_error_message = "Vehicle Type is required", @data_parsley_errors_container = "#errorVT" })
+                                <span id="errorVT" class="error-message"></span>
+                            </div>
+
+                            <div class="form-group-modern form-group col-md-3">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-cube"></i>
+                                    Approx Packets
+                                </label>
+                                @Html.TextBoxFor(x => x.pieces, null,
+                                                                new { @id = "txtPieces", @type = "number", @min = "0", @class = "form-control form-control-modern", @placeholder = "Number of pieces" })
+                            </div>
+
+                            <div class="form-group-modern form-group col-md-3">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-weight"></i>
+                                    Approx Weight (kg)
+                                </label>
+                                @Html.TextBoxFor(x => x.weight, null,
+                                                                new { @id = "txtWeight", @type = "number", @min = "0", @step = "0.01", @class = "form-control form-control-modern", @placeholder = "Weight in kg" })
+                            </div>
+                        </div>
+
+                        <!-- Row 2: Route, Leopard, Remarks -->
+                        <div class="form-row row">
+                            <div class="form-group-modern form-group col-md-4">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-route"></i>
+                                    Route Code
+                                </label>
+                                @Html.TextBoxFor(x => x.route_code, null,
+                                                                new { @id = "txtRouteCode", @class = "form-control form-control-modern", @placeholder = "Route Code", @maxlength = "5" })
+                            </div>
+
+                            <div class="form-group-modern form-group col-md-4">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-user-tag"></i>
+                                    Pick-up Leopard
+                                </label>
+                                @Html.DropDownListFor(x => Model.courier_id,
+                                                                Enumerable.Empty<SelectListItem>(),
+                                                                "-- Select Courier --",
+                                                                new { @id = "ddlCourier", @class = "form-control form-control-modern", @style = "Width:100%;" })
+                            </div>
+
+                            <div class="form-group-modern form-group col-md-4">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-comment-dots"></i>
+                                    Remarks
+                                </label>
+                                @Html.TextBoxFor(x => x.current_remarks, null,
+                                                                new { @id = "txtRemarks", @class = "form-control form-control-modern", @placeholder = "Additional remarks" })
+                            </div>
+                        </div>
+
+                        <!-- Row 3: Time Schedule -->
+                        <div class="form-row row">
+                            <div class="form-group-modern form-group col-md-6">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-clock"></i>
+                                    Start Time <span class="required">*</span>
+                                </label>
+                                @Html.TextBoxFor(x => x.start_time, null,
+                                                                new { @id = "sTime", @class = "form-control form-control-modern", @required = "", @data_parsley_error_message = "Start Time is required", @placeholder = "HH:MM" })
+                            </div>
+
+                            <div class="form-group-modern form-group col-md-6">
+                                <label class="form-label-modern">
+                                    <i class="fas fa-clock"></i>
+                                    End Time <span class="required">*</span>
+                                </label>
+                                @Html.TextBoxFor(x => x.end_time, null,
+                                                                new { @id = "eTime", @class = "form-control form-control-modern", @required = "", @data_parsley_error_message = "End Time is required", @placeholder = "Auto-calculated" })
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button type="button" class="btn btn-secondary btn-back-modern" id="btnBack" hidden>
+                        <i class="fas fa-arrow-left"></i>
+                        <span>Back</span>
+                    </button>
+                    <button type="button" class="btn btn-primary btn-save-modern" id="btnSave">
+                        <i class="fas fa-save"></i>
+                        <span>Save Pickup</span>
+                    </button>
+                </div>btnSave
+
+                <!-- Hidden Fields -->
+                @Html.HiddenFor(x => x.id, new { @id = "tranID", @value = "0" })
+
+            </div>
+        </div>
+
+    </form>
+
+</div>
+
+<style>
+    /* ============================================
+           Container & Reset
+        ============================================ */
+    .modern-container {
+        padding: 25px 40px;
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        min-height: 100vh;
+        max-width: 100%;
+        width: 100%;
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    /* ============================================
+           Page Header
+        ============================================ */
+    .page-header {
+        background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        position: relative;
+        overflow: hidden;
+    }
+
+        .page-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #FFC107 0%, transparent 70%);
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+    .header-content {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .header-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #FFC107 0%, #FFD54F 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        color: #000;
+        box-shadow: 0 4px 15px rgba(255, 193, 7, 0.4);
+    }
+
+    .header-text {
+        flex: 1;
+    }
+
+    .page-title {
+        font-size: 28px;
+        font-weight: 700;
+        color: #FFC107;
+        margin: 0;
+        letter-spacing: -0.5px;
+    }
+
+    .page-subtitle {
+        font-size: 14px;
+        color: rgba(255, 255, 255, 0.7);
+        margin: 5px 0 0 0;
+    }
+
+    /* ============================================
+           Modern Card
+        ============================================ */
+    .modern-card {
+        background: #ffffff;
+        border-radius: 15px;
+        box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+        overflow: visible;
+        width: 100%;
+    }
+
+    .card-body-modern {
+        padding: 0;
+    }
+
+    /* ============================================
+           Pickup Type Selection
+        ============================================ */
+    .pickup-type-section {
+        padding: 25px 30px;
+        background: #f8f9fa;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .type-selector-wrapper {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+    }
+
+    .type-option {
+        position: relative;
+    }
+
+    .type-radio {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .type-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 15px 30px;
+        background: #ffffff;
+        border: 3px solid #e9ecef;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: 600;
+        font-size: 15px;
+        color: #495057;
+        min-width: 180px;
+        justify-content: center;
+    }
+
+        .type-label i {
+            font-size: 20px;
+            color: #6c757d;
+            transition: all 0.3s ease;
+        }
+
+    .type-radio:checked + .type-label {
+        background: linear-gradient(135deg, #FFC107 0%, #FFD54F 100%);
+        border-color: #FFC107;
+        color: #000;
+        box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+    }
+
+        .type-radio:checked + .type-label i {
+            color: #000;
+        }
+
+    .type-label:hover {
+        border-color: #FFC107;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    /* ============================================
+           Section Wrapper
+        ============================================ */
+    .section-wrapper {
+        margin-bottom: 0;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+        .section-wrapper:last-of-type {
+            border-bottom: none;
+        }
+
+    .section-header {
+        padding: 20px 30px;
+        background: linear-gradient(135deg, #FFC107 0%, #FFD54F 100%);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        color: #000;
+        font-size: 16px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+        .section-header i {
+            font-size: 20px;
+        }
+
+    .section-content {
+        padding: 30px;
+        background: #ffffff;
+    }
+
+    /* ============================================
+           Form Elements
+        ============================================ */
+    .form-row {
+        margin-bottom: 20px;
+    }
+
+        .form-row:last-child {
+            margin-bottom: 0;
+        }
+
+    .form-group-modern {
+        margin-bottom: 0;
+    }
+
+    .form-label-modern {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 8px;
+        font-size: 13px;
+    }
+
+        .form-label-modern i {
+            color: #FFC107;
+            font-size: 15px;
+        }
+
+    .required {
+        color: #e21e1e;
+        font-weight: 700;
+    }
+
+    .form-control-modern {
+        width: 100%;
+        padding: 11px 14px;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        font-size: 13px;
+        color: #212529;
+        background: #ffffff;
+        transition: all 0.3s ease;
+        font-weight: 500;
+    }
+
+        .form-control-modern:focus {
+            outline: none;
+            border-color: #FFC107;
+            box-shadow: 0 0 0 4px rgba(255, 193, 7, 0.1);
+            background: #fffef5;
+        }
+
+        .form-control-modern:disabled {
+            background: #e9ecef;
+            cursor: not-allowed;
+        }
+
+    .error-message {
+        color: #e21e1e;
+        font-size: 12px;
+        font-weight: 600;
+        margin-top: 5px;
+        display: block;
+    }
+
+    /* ============================================
+           Action Buttons
+        ============================================ */
+    .action-buttons {
+        padding: 25px 30px;
+        background: #f8f9fa;
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+    }
+
+    .btn-save-modern,
+    .btn-back-modern {
+        padding: 14px 32px;
+        border: none;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .btn-save-modern {
+        background: linear-gradient(135deg, #FFC107 0%, #FFD54F 100%);
+        color: #000;
+        box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+    }
+
+        .btn-save-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 193, 7, 0.4);
+        }
+
+    .btn-back-modern {
+        background: #6c757d;
+        color: #fff;
+    }
+
+        .btn-back-modern:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .btn-save-modern i,
+        .btn-back-modern i {
+            font-size: 16px;
+        }
+
+    /* ============================================
+           Select2 Override
+        ============================================ */
+    .select2-container {
+        width: 100% !important;
+    }
+
+    .select2-container--default .select2-selection--single {
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+    }
+
+        .select2-container--default .select2-selection--single:focus,
+        .select2-container--default.select2-container--focus .select2-selection--single {
+            border-color: #FFC107;
+            box-shadow: 0 0 0 4px rgba(255, 193, 7, 0.1);
+        }
+
+    /* ============================================
+           Responsive Design
+        ============================================ */
+    @@media (max-width: 1200px) {
+        .modern-container
+
+    {
+        padding: 20px;
+    }
+
+    }
+
+    @@media (max-width: 768px) {
+        .modern-container
+
+    {
+        padding: 15px;
+    }
+
+    .page-header {
+        padding: 20px;
+    }
+
+    .header-content {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .page-title {
+        font-size: 24px;
+    }
+
+    .section-content {
+        padding: 20px;
+    }
+
+    .type-selector-wrapper {
+        flex-direction: column;
+    }
+
+    .type-label {
+        width: 100%;
+    }
+
+    .action-buttons {
+        padding: 20px;
+        flex-direction: column-reverse;
+    }
+
+    .btn-save-modern,
+    .btn-back-modern {
+        width: 100%;
+        justify-content: center;
+    }
+
+    }
+
+    @@media (max-width: 576px) {
+        .page-title
+
+    {
+        font-size: 20px;
+    }
+
+    .header-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 24px;
+    }
+
+    .section-header {
+        padding: 15px 20px;
+        font-size: 14px;
+    }
+
+    .section-content {
+        padding: 15px;
+    }
+
+    }
+
+    /* ============================================
+           Animations
+        ============================================ */
+    @@keyframes fadeInUp {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    .modern-card {
+        animation: fadeInUp 0.5s ease;
+    }
+</style>
+
+
+<script type="text/javascript">
+    var ScreenId = 1;
+    var recordId = 0;
+    var IsUpdate = false;
+    var ClientID = '@Model.ClientId';
+    var ClientName = '@Model.ClientName';
+    var LeopardID = '@Model.courier_id';
+    var LeopardName = '@Model.CourierName';
+    var currentStatus = '@Model.current_status';
+    var ddlCityID = @Model.req_city_id != null && @Model.req_city_id > 0 ? '@Model.req_city_id' : '@Model.User.CityID';
+    $(function () {
+
+
+
+        var totalOffDays = 2;
+
+        var todayDate = new Date().getDate();
+        $('.LockBackAndForward1days').datetimepicker({ date: new Date(), format: 'DD/MM/YYYY', minDate: new Date(), maxDate: new Date(new Date().setDate(todayDate + totalOffDays)) })
+            ScreenId = GetParameterValues('sc');
+        IsUpdate = GetParameterValues('recordId') > 0 ? true : false;
+        if (!IsUpdate) {
+           // $("#txtContactPersonCell").val("92");
+            $("#sTime").val("");
+            $("#eTime").val("");
+
+        }
+
+            var btnText = IsUpdate ? "Update" : "Save";
+            $("#btnSave").val(btnText);
+         
+           if (ScreenId == 1)
+            {
+                $("#divClient").removeAttr('hidden');
+                $("#rdSetForm1").prop('checked', true);
+
+                       // $("#divPCity").removeAttr('hidden');
+            }
+            else if (ScreenId == 2)
+            {
+                $("#rdSetForm").prop('checked', true);
+                $("#rdSetForm1").prop('checked', false);
+                $("#divClient").attr("hidden", "true");
+            }
+            else if (ScreenId == 4) // NEW: Ecom
+            {
+                $("#rdSetFormEcom").prop('checked', true);
+                $("#rdSetForm1").prop('checked', false);
+                $("#rdSetForm").prop('checked', false);
+                $("#divClient").removeAttr('hidden'); // Show client dropdown for Ecom
+            }
+
+
+
+        var $r_cityId = $('#ddlRCity').select2({ casesensitive: false });
+        $r_cityId.on("change", function (e) { ChangeRCity(e) });
+        $r_cityId.val(ddlCityID).trigger("change");
+
+      //  var $r_SetForm = $('#ddlSetForm').select2();
+      //  $r_SetForm.on("change", function (e) { ChangeSetFormEvent(e) });
+
+
+
+          if (IsUpdate)
+            {
+                $("#btnBack").removeAttr("hidden");
+                 //S  $r_cityId.val('@Model.req_city_id').trigger("change");
+                 //  $r_cityId.trigger("change");
+
+                $("#pickUpDate").val('@Model.PickupDate');
+
+                if (ScreenId == 1) {
+                    $("#rdSetForm").attr("disabled", true);
+                    $("#rdSetFormEcom").attr("disabled", true);
+                    // $("#divPCity").removeAttr('hidden');
+                }
+                else if (ScreenId == 2) {
+                    $("#rdSetForm1").attr("disabled", true);
+                    $("#rdSetFormEcom").attr("disabled", true);
+                }
+                else if (ScreenId == 4) { // NEW: Ecom
+                    $("#rdSetForm1").attr("disabled", true);
+                    $("#rdSetForm").attr("disabled", true);
+                }
+            }
+
+
+            var $p_cityId = $('#ddlPCity').select2({ casesensitive: false });
+          //  $p_cityId.on("change", function (e) { ChangePCity(e) });
+            if (IsUpdate) {
+                $p_cityId.trigger("change");
+            }
+
+            $('#ddlVehicleType').select2({ casesensitive: false });
+          //  $('#ddlSLA').select2({ casesensitive: false });
+            var $Leopards = $('#ddlCourier').select2({ casesensitive: false });
+            $Leopards.on("change", function (e) { ChangeLeopardEvent(e) });
+            var $CLNT = $('#ddlClient').select2({ casesensitive: false });
+            $CLNT.on("change", function (e) { ChangeClientEvent(e) });
+          var $SType =  $('#ddlCategory').select2();
+            $SType.on("change", function (e) { ChangeShipmentTypeEvent(e) });
+            //$('#sTime').val('');
+            //$('#eTime').val('');
+
+
+            $("#btnSave").click(function () {
+
+
+                $('#myform').parsley().validate({ force: true });
+
+                if (!$('#myform').parsley().isValid()) {
+
+                    return false;
+                }
+
+                 var emailReg = /^([\w-\.]+@@([\w-]+\.)+[\w-]{2,4})?$/
+                if (!emailReg.test($("#txtContactPersonEmail").val()))
+                {
+                    $("#errorEmail").text('Enter a valid email address');
+                    return false;
+                }
+
+
+
+
+                var tran_ID = $("#tranID").val();
+                var cpCell = $("#txtContactPersonCell").val();
+                var cpName = $("#txtContactPerson").val();
+                var cpEmail = $("#txtContactPersonEmail").val();
+                var reqCity = $("#ddlRCity").val();
+                var pickupCity = $("#ddlPCity").val();
+                var accNo = $("#ddlClient").val();
+                var accName = accNo ==''? '' : $("#ddlClient :selected").text().split('-')[0];
+                var vehicle = $("#ddlVehicleType").val();
+                var address = $("#txtAddress").val();
+                var lm = $("#txtLandMark").val();
+                var sCategory = $("#ddlCategory").val();
+                var pcs = $("#txtPieces").val();
+                var wht = $("#txtWeight").val();
+                var routeCode = $("#txtRouteCode").val();
+                var leopID = $("#ddlCourier").val();
+                var leopName = leopID ==''?'': $("#ddlCourier :selected").text().split('-')[1];
+                var remarks = $("#txtRemarks").val();
+                var pDate = $("#pickUpDate").val();
+              //  var sla = $("#ddlSLA").val();
+                var stime = $("#sTime").val();
+                var etime = $("#eTime").val();
+                debugger;
+                var CourierlocID = $("#ddlRCity").val(); //$("#ddlCourier").select2('data')[0].LocationId;
+            
+
+                var model = {
+                    id: tran_ID,
+                    CP_Cell: cpCell,
+                    CP_Name: cpName,
+                    CP_Email: cpEmail,
+                    courier_id: leopID,
+                    CourierName: leopName,
+                    Address: address,
+                    shipment_category_id: sCategory,
+                    pieces: pcs,
+                    weight: wht,
+                    req_city_id: reqCity,
+                    pick_city_id: pickupCity,
+                    current_remarks: remarks,
+                   // sla_id: sla,
+                    start_time: stime,
+                    end_time: etime,
+                    ClientId: accNo,
+                    ClientName: accName,
+                    vehicle_type_id: vehicle,
+                    LandMark: lm,
+                    route_code: routeCode,
+                    pickup_type_id: ScreenId,
+                    PickupDate: pDate,
+                    CourierLocationID: CourierlocID,
+                };
+
+                  $(".loader").show();
+                $.ajax({
+                    url: "@Url.Action("SavePickupOnCall", "OnCall", new { Area = "" })",
+                    type: "POST",
+                    async: true,
+                    data: { "cpmodel": model },
+
+                    success: function (data)
+                    {
+                        if (data.split('|')[0] =="Success")
+                        {
+                            $(".loader").hide();
+                            swal(
+                                {
+                                    title: "TicketID: " + data.split('|')[1],
+                                    text: "Pickup have been Save Successfully!" ,
+                                    icon: "success",
+                                    button: "OK !",
+                                }).then((value) => {
+                                    location.reload();
+                                });
+                        }
+                        else
+                        {
+                            $(".loader").hide();
+                            swal(
+                                {
+                                    title: "Error",
+                                    text: data,
+                                    icon: 'error',
+                                    confirmButtonColor: '#3085d6',
+                                    confirmButtonText: 'OK !',
+                                    confirmButtonClass: 'btn btn-success'
+                                });
+                        }
+                    },
+                    error: function (xhr, error, status)
+                    {
+
+
+                        $(".loader").hide();
+                        swal(
+                            {
+                                title: "Error",
+                                text: error,
+                                icon: 'error',
+                                confirmButtonColor: '#3085d6',
+                                confirmButtonText: 'OK !',
+                                confirmButtonClass: 'btn btn-success'
+                            });
+                    }
+
+                });
+
+
+
+
+
+            });
+
+        $('input[type=radio][name=SetForm]').change(function () {
+        var fType = this.value;
+        switch (fType)
+        {
+        case "1":
+            window.location.href = '@Url.Action("Index", "OnCall")' + '?sc=' + fType;
+            break;
+        case "2":
+            window.location.href = '@Url.Action("Index", "OnCall")' + '?sc=' + fType;
+            break;
+        case "4": // NEW: Ecom
+            window.location.href = '@Url.Action("Index", "OnCall")' + '?sc=' + fType;
+            break;
+        }
+    });
+
+        $("#btnBack").click(function () {
+
+       window.top.close();
+
+        });
+
+
+        $("#sTime").inputmask("hh:mm", {
+            placeholder: "HH:MM",
+            //insertMode: false,
+            showMaskOnHover: true,
+            //hourFormat: 24,
+            positionCaretOnTab: false
+        });
+        $("#eTime").inputmask("hh:mm", {
+            placeholder: "HH:MM",
+            //insertMode: false,
+            showMaskOnHover: true,
+            //hourFormat: 24,
+            positionCaretOnTab: false
+        });
+        $("#txtContactPersonCell").inputmask({
+            mask: "9999-9999999",
+            showMaskOnHover: true,
+            positionCaretOnTab: false
+        });
+
+        $("#sTime").change(function () {
+            var sVal = $(this).val();
+         var eTime =    moment.utc(sVal, 'HH:mm').add(1, 'hour').format('HH:mm')
+            $("#eTime").val(eTime)
+
+        });
+
+
+    });
+
+
+        function ChangeRCity(e) {
+        debugger;
+        var CityID = e.target.value;
+        $("#ddlPCity").val(CityID).trigger("change");
+        $("#ddlPCity").select2({ disabled: 'readonly' });
+
+        if (ScreenId == 1)
+        {
+            LoadClients(CityID); // Corporate clients
+        }
+        else if (ScreenId == 4) // NEW: Ecom
+        {
+            LoadEcomClients(CityID); // Ecom clients - NEW API
+        }
+        else
+        {
+            // Cash - no clients
+        }
+
+        LoadCourier(CityID);
+    }
+    //    function ChangePCity(e)
+    //{
+
+    //    var pCityID = e.target.value;
+
+
+
+    //}
+        function ChangeShipmentTypeEvent(e) {
+
+        var sType = e.target.value;
+
+        if (sType == 2)
+        {
+            $("#ddlVehicleType").val(1).trigger("change");
+        }
+    }
+           function ChangeClientEvent(e) {
+        debugger;
+
+        if (ScreenId == 1) // Corporate
+        {
+            var clntID = e.target.value;
+            var cityId = $("#ddlRCity").val();
+            if (cityId == '') {
+                DisplayErrorPopup('Please Select Request City');
+            }
+            if (clntID != '' && !IsUpdate)
+            {
+                actionName = "/GetClientInfo";
+                ControllerName = "/Client";
+                areaName = "";
+                var param = "cityID=" + cityId + "&clntID=" + clntID;
+                GetData(areaName, ControllerName, actionName, param, CallBackGetClientInfo, undefined, 'json', true);
+            }
+        }
+        else if (ScreenId == 4) // NEW: Ecom
+        {
+            var clntID = e.target.value;
+            var cityId = $("#ddlRCity").val();
+            if (cityId == '') {
+                DisplayErrorPopup('Please Select Request City');
+            }
+            if (clntID != '' && !IsUpdate)
+            {
+                actionName = "/GetEcomClientInfo"; // NEW API endpoint Ecom
+                ControllerName = "/Client"; // Or your Ecom controller
+                areaName = "";
+                var param = "cityID=" + cityId + "&clntID=" + clntID;
+                GetData(areaName, ControllerName, actionName, param, CallBackGetClientInfo, undefined, 'json', true);
+            }
+        }
+    }
+        function ChangeLeopardEvent(e) {
+
+
+
+    }
+        function LoadClients(cityId) {
+
+
+            if (cityId != 0) {
+                actionName = "/GetClients";
+                ControllerName = "/OnCall";
+                //ControllerName = "";
+                areaName = "";
+                var param = "SalecityId=" + cityId + "";
+                // var Isasync = ParseToBoolean(IsUpdateVoucher) ? false : true;
+                GetData(areaName, ControllerName, actionName, param, CallBackGetClients, undefined, 'json', true);
+            }
+    }
+
+          // NEW FUNCTION: Load Ecom Clients
+      function LoadEcomClients(cityId) {
+      if (cityId != 0) {
+          actionName = "/GetEcomClients"; // NEW API endpoint - backend Method
+          ControllerName = "/OnCall"; // Or your Ecom controller
+          areaName = "";
+          var param = "SalecityId=" + cityId + "";
+          GetData(areaName, ControllerName, actionName, param, CallBackGetEcomClients, undefined, 'json', true);
+      }
+    }
+
+
+
+        function LoadCourier(cityId)
+    {
+
+
+        if (cityId != 0) {
+            actionName = "/GetCouriers";
+            ControllerName = "/Client";
+            //ControllerName = "";
+            areaName = "";
+            var param = "SalecityId=" + cityId + "";
+            // var Isasync = ParseToBoolean(IsUpdateVoucher) ? false : true;
+            GetData(areaName, ControllerName, actionName, param, CallBackGetCouriers, undefined, 'json', true);
+        }
+    }
+        function CallBackGetClients(result) {
+
+
+            LoadPayeeDataAndApplyVirtulization(result);
+
+            if (IsUpdate)
+            {
+                var $ddlClient = $("#ddlClient");
+                var ddlClientdata = {
+                    id: ClientID,
+                    text: ClientName,
+
+                };
+
+                var newOption = new Option(ddlClientdata.text, ddlClientdata.id, false, false);
+
+                // $ddlPayee.data('winWidth', 3);
+
+                $ddlClient.append(newOption).trigger('change');
+
+            }
+
+    }
+
+      
+
+
+          // NEW FUNCTION: Callback for Ecom Clients
+          // Same logic as CallBackGetClients but for Ecom
+           function CallBackGetEcomClients(result) {
+        LoadPayeeDataAndApplyVirtulization(result);
+
+        if (IsUpdate)
+        {
+            var $ddlClient = $("#ddlClient");
+            var ddlClientdata = {
+                id: ClientID,
+                text: ClientName,
+            };
+
+            var newOption = new Option(ddlClientdata.text, ddlClientdata.id, false, false);
+            $ddlClient.append(newOption).trigger('change');
+        }
+    }
+
+
+        function CallBackGetClientInfo(result) {
+
+        if (result != null) {
+
+
+            $("#txtAddress").val(result.ADDRESS);
+            $("#txtLandMark").val(result.LandMark);
+            $("#txtContactPerson").val(result.CONT_PERSON1);
+            $("#txtContactPersonCell").val(result.CPCell);
+            $("#txtContactPersonEmail").val(result.Email);
+            $("#txtLeopardsId").val(result.Cour_id);
+
+
+
+
+
+        }
+
+
+    }
+        function CallBackGetCouriers(result) {
+            debugger;
+            result.unshift({ CourierId: '', CourierNameWithID: '-- Select Courier --' })
+        var cour_data = $.map(result, function (obj) {
+            obj.id = obj.CourierId; // replace pk with your identifier
+            obj.text = obj.CourierNameWithID;
+            
+         
+            return obj;
+        });
+        $("#ddlCourier").html('').select2();
+           $('#ddlCourier').select2({  data: cour_data });
+
+
+
+        if (IsUpdate)
+        {
+            debugger;
+            $("#ddlCourier").val(LeopardID).trigger('change');
+            if (currentStatus != 1)
+            {
+                $("#ddlCourier").select2({ disabled:"readonly" })
+            }
+
+        }
+
+
+
+
+
+
+    }
+        function LoadPayeeDataAndApplyVirtulization(Client_List) {
+
+            var data2 = $.map(Client_List, function (obj) {
+                obj.id = obj.CLNT_ID; // replace pk with your identifier
+                obj.text = obj.NameWithID;
+                return obj;
+            });
+
+            /*Virtulization Start*/
+            $("#ddlClient").html('').select2();
+            $('#ddlClient').select2('destroy');
+            var pageValid = 1;
+
+            var load100Data = function (actualData, previousResult, page, query) {
+
+                var result = [];
+                var pageCount = Math.ceil(actualData.length / 100);
+
+                var resultToLoad = page * 100;
+
+                if (query.term != undefined && query.term.trim() != '') {
+                    result = $.grep(actualData, function (e) {
+                        return e.text.toString().includes(query.term);
+                    });
+                }
+                else {
+
+                    for (var i = previousResult; i < resultToLoad; i++) {
+                        if (i >= actualData.length) {
+                            break;
+                        }
+
+                        result.push(actualData[i])
+                    }
+                }
+
+                return result;
+            };
+
+            var dataAlreadyLoaded = 0;
+
+            $("#ddlClient").select2({
+                placeholder: { id: '0', text: '-- Please Select --' },
+                allowClear: true,
+                minimumInputLength: 0,
+                ajax: {
+                    fakeCall: true,
+                    ReturnData: data2,
+                    delay: 1000,
+                    allowClear: true,
+                    data: function (params) {
+                        var query = {
+                            search: params.term,
+                            type: 'public'
+                        }
+
+                        // Query parameters will be ?search=[term]&type=public
+                        return query;
+                    },
+                    processResults: function (data, query) {
+
+                        var preselected = $('#ddlClient').val();
+
+
+
+                        //if (preselected != undefined && preselected != null && preselected != '' && parseInt(preselected) > 0) {
+                        //    if (query.term == undefined) {
+                        //        query.term = preselected;
+                        //    }
+                        //}
+
+                        if (query.term == undefined || query.term.trim() == '') {
+                            if (query._type != undefined && query._type == 'query:append') {
+                                //
+                                //pageValid++;
+                            } else {
+                                dataAlreadyLoaded = 0;
+                            }
+
+                            tempData = load100Data(data, dataAlreadyLoaded, query.page == undefined ? 1 : query.page, query);//load100Data(data, dataAlreadyLoaded, pageValid, query);
+                            dataAlreadyLoaded += tempData.length;
+                            more = dataAlreadyLoaded != data.length;
+
+                        } else {
+                            more = false;
+                            tempData = load100Data(data, dataAlreadyLoaded, pageValid, query);
+                            pageValid = 1;
+                        }
+
+                        return {
+                            results: tempData,
+                            pagination: { more: more }
+                        };
+                    }
+                }
+            });
+
+
+            /*Virtulization END*/
+    }
+
+</script>
+
+
+
+
+
+
+                 

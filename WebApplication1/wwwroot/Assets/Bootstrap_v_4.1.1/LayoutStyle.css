@@ -1,0 +1,174 @@
+﻿@font-face {
+    font-family: 'Font Awesome 5 Brands';
+    font-style: normal;
+    font-weight: normal;
+    src: url("../fontawesome-free-5.2.0-web/webfonts/fa-brands-400.eot");
+    src: url("../fontawesome-free-5.2.0-web/webfonts/fa-brands-400.eot?#iefix") format("embedded-opentype"), url("../fontawesome-free-5.2.0-web/webfonts/fa-brands-400.woff2") format("woff2"), url("../fontawesome-free-5.2.0-web/webfonts/fa-brands-400.woff") format("woff"), url("../fontawesome-free-5.2.0-web/webfonts/fa-brands-400.ttf") format("truetype"), url("../fontawesome-free-5.2.0-web/webfonts/fa-brands-400.svg#fontawesome") format("svg");
+}
+
+.fab {
+    font-family: 'Font Awesome 5 Brands';
+}
+
+@font-face {
+    font-family: 'Font Awesome 5 Free';
+    font-style: normal;
+    font-weight: 400;
+    src: url("../fontawesome-free-5.2.0-web/webfonts/fa-regular-400.eot");
+    src: url("../fontawesome-free-5.2.0-web/webfonts/fa-regular-400.eot?#iefix") format("embedded-opentype"), url("../fontawesome-free-5.2.0-web/webfonts/fa-regular-400.woff2") format("woff2"), url("../fontawesome-free-5.2.0-web/webfonts/fa-regular-400.woff") format("woff"), url("../fontawesome-free-5.2.0-web/webfonts/fa-regular-400.ttf") format("truetype"), url("../fontawesome-free-5.2.0-web/webfonts/fa-regular-400.svg#fontawesome") format("svg");
+}
+
+.far {
+    font-family: 'Font Awesome 5 Free';
+    font-weight: 400;
+}
+
+@font-face {
+    font-family: 'Font Awesome 5 Free';
+    font-style: normal;
+    font-weight: 900;
+    src: url("../fontawesome-free-5.2.0-web/webfonts/fa-solid-900.eot");
+    src: url("../fontawesome-free-5.2.0-web/webfonts/fa-solid-900.eot?#iefix") format("embedded-opentype"), url("../fontawesome-free-5.2.0-web/webfonts/fa-solid-900.woff2") format("woff2"), url("../fontawesome-free-5.2.0-web/webfonts/fa-solid-900.woff") format("woff"), url("../fontawesome-free-5.2.0-web/webfonts/fa-solid-900.ttf") format("truetype"), url("../fontawesome-free-5.2.0-web/webfonts/fa-solid-900.svg#fontawesome") format("svg");
+}
+
+.fa,
+.fas {
+    font-family: 'Font Awesome 5 Free';
+    font-weight: 900;
+    /*font-size:28px;*/
+}
+
+
+
+#sidebar {
+    overflow: hidden;
+    z-index: 3;
+}
+
+    #sidebar .list-group {
+        /*min-width: 400px;*/
+        background-color: #2D2A46;
+        min-height: -webkit-fill-available;
+    }
+
+    #sidebar i {
+        margin-right: 6px;
+    }
+
+    #sidebar .list-group-item {
+        border-radius: 0;
+        background-color: #2D2A46;
+        color: #ccc;
+        border-left: 0;
+        border-right: 0;
+        border-color: #717171;
+        white-space: nowrap;
+    }
+
+        /* highlight active menu */
+        #sidebar .list-group-item:not(.collapsed) {
+            background-color: #2D2A46;
+        }
+
+    /* closed state */
+    #sidebar .list-group .list-group-item[aria-expanded="false"]:after {
+        content: " \f35a";
+        font-family: 'Font Awesome 5 Free';
+        display: inline;
+        text-align: right;
+        padding-left: 5px;
+    }
+
+    /* open state */
+    #sidebar .list-group .list-group-item[aria-expanded="true"] {
+        background-color: #2D2A46;
+    }
+
+        #sidebar .list-group .list-group-item[aria-expanded="true"]:after {
+            content: " \f358";
+            font-family: 'Font Awesome 5 Free';
+            display: inline;
+            text-align: right;
+            padding-left: 5px;
+        }
+
+    /* level 1*/
+    #sidebar .list-group .collapse .list-group-item,
+    #sidebar .list-group .collapsing .list-group-item {
+        padding-left: 20px;
+    }
+
+    /* level 2*/
+    #sidebar .list-group .collapse > .collapse .list-group-item,
+    #sidebar .list-group .collapse > .collapsing .list-group-item {
+        padding-left: 30px;
+    }
+
+    /* level 3*/
+    #sidebar .list-group .collapse > .collapse > .collapse .list-group-item {
+        padding-left: 40px;
+    }
+
+@media (max-width:768px) {
+    #sidebar {
+        min-width: 35px;
+        max-width: 40px;
+        overflow-y: auto;
+        overflow-x: visible;
+        transition: all 0.25s ease;
+        transform: translateX(-45px);
+        position: fixed;
+    }
+
+        #sidebar.show {
+            transform: translateX(0);
+        }
+
+        #sidebar::-webkit-scrollbar {
+            width: 0px;
+        }
+
+        #sidebar, #sidebar .list-group {
+            min-width: 35px;
+            overflow: visible;
+        }
+            /* overlay sub levels on small screens */
+            #sidebar .list-group .collapse.show, #sidebar .list-group .collapsing {
+                position: relative;
+                z-index: 1;
+                width: 190px;
+                top: 0;
+            }
+
+            #sidebar .list-group > .list-group-item {
+                text-align: center;
+                padding: .75rem .5rem;
+            }
+                /* hide caret icons of top level when collapsed */
+                #sidebar .list-group > .list-group-item[aria-expanded="true"]::after,
+                #sidebar .list-group > .list-group-item[aria-expanded="false"]::after {
+                    display: none;
+                }
+}
+
+.collapse.show {
+    visibility: visible;
+}
+
+.collapsing {
+    visibility: visible;
+    height: 0;
+    -webkit-transition-property: height, visibility;
+    transition-property: height, visibility;
+    -webkit-transition-timing-function: ease-out;
+    transition-timing-function: ease-out;
+}
+
+    .collapsing.width {
+        -webkit-transition-property: width, visibility;
+        transition-property: width, visibility;
+        width: 0;
+        height: 100%;
+        -webkit-transition-timing-function: ease-out;
+        transition-timing-function: ease-out;
+    }

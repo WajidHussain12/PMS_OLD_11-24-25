@@ -1,0 +1,11 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<!--
+https://go.microsoft.com/fwlink/?LinkID=208121.
+-->
+<Project>
+  <PropertyGroup>
+    <_PublishTargetUrl>D:\Projects\pms-main\WebApplication1\bin\Release\netcoreapp3.1\publish\</_PublishTargetUrl>
+    <History>True|2025-10-07T12:08:02.3717507Z||;True|2025-09-25T15:57:34.2447135+05:00||;True|2025-08-11T16:23:25.4308789+05:00||;True|2025-07-24T12:21:11.1198769+05:00||;True|2025-07-21T18:02:56.6118533+05:00||;False|2025-07-21T18:02:12.0770661+05:00||;False|2025-07-21T17:17:41.1015929+05:00||;True|2025-07-21T17:14:45.2216427+05:00||;True|2025-07-21T16:21:52.5656886+05:00||;True|2025-03-13T13:37:20.6385658+05:00||;</History>
+    <LastFailureDetails />
+  </PropertyGroup>
+</Project>

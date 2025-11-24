@@ -1,0 +1,188 @@
+﻿@model Models.CallPickupModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    ViewData["Title"] = "Call Pickup List";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+}
+<h1>On Call Pickup List</h1>
+
+<div class="card">
+    <div class="card-body">
+
+        <div class="row">
+
+            <div class="form-group col-md-3">
+                <label>City</label>
+                @Html.DropDownListFor(x => Model.req_city_id, new SelectList(Model.CityList, "CityId", "CityNameWithID"), new { @id = "ddlRCity", @Class = "form-control", @style = "width:100%" })
+
+            </div>
+            <div class="col-md-2">
+                <label>From Date :</label>
+                @Html.TextBox("fromDate", null, new { @id = "txtFromDate", @class = "mydatepicker form-control" })
+            </div>
+
+            <div class="col-md-2">
+                <label>To Date :</label>
+                @Html.TextBox("toDate", null, new { @id = "txtToDate", @class = "mydatepicker form-control" })
+            </div>
+            <div class="form-group col-md-3">
+                <label>Pickup Type</label>
+                @Html.DropDownListFor(x => Model.pickup_type_id, new SelectList(Model.PickupTypeList, "id", "name"), new { @id = "ddlPickupType", @Class = "form-control", @style = "width:100%" })
+
+            </div>
+            <div class="form-group col-md-2">
+                <label>Status</label>
+                @Html.DropDownListFor(x => Model.current_status, new SelectList(Model.statusList, "id", "name"), new { @id = "ddlStatus", @Class = "form-control", @style = "width:100%" })
+
+            </div>
+           
+        </div>
+
+        <div class="row">
+            <div class="form-group col-md-12">
+                <button type="button" class="btn-primary btn  float-lg-right" id="btnView">View</button>
+            </div>
+        </div>
+
+            <br />
+            <div class="row overflow-auto">
+
+                <table id="tblCallPickupData" class="table table-bordered">
+
+
+                    <thead>
+                        <tr>
+                            <th>Ticket_ID</th>
+                            <th>ClientId</th>
+                            <th>Client Name</th>
+                            <th>Contact Person</th>
+                            <th>Contact P.Cell</th>
+                            <th style="width:190px;">Address</th>
+                            <th>Ship Type</th>
+                            <th>Vehicle Type</th>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Status</th>
+                            <th>Reason</th>
+                            <th style="width:10px;">Action</th>
+                        </tr>
+                    </thead>
+                </table>
+
+
+
+            </div>
+        </div>
+    </div>
+
+
+
+<script type="text/javascript">
+    var ddlCityID = @Model.User.CityID;
+    $(function () {
+        $('#ddlPickupType').select2({ casesensitive: false });
+        $('#ddlStatus').select2({ casesensitive: false });
+        var $r_cityId = $('#ddlRCity').select2({ casesensitive: false });
+        $r_cityId.val(ddlCityID).trigger("change");
+        $r_cityId.on("change", function (e) { ChangeCity(e); });
+        LoadCallData();
+
+        $("#btnView").on('click', function () {
+            LoadCallData();
+        });
+        $("#tblCallPickupData").on('click', '.clsEdit', function (e) {
+            
+            var ID = $(this).attr("id");
+            var screenId = $("#ddlPickupType").val();
+            window.location.href = '@Url.Action("Index", "OnCall")' + '?sc=' + screenId + '&recordId=' + ID;
+
+        });
+
+    });
+    function ChangeCity(e) {
+
+        ddlCityID = e.target.value;
+    }
+
+    function LoadCallData()
+    {
+        
+        var fDate = $("#txtFromDate").val();
+        var tDate = $("#txtToDate").val();
+        var ptID = $("#ddlPickupType").val();
+        var statusId = $("#ddlStatus").val();
+        var param = "cityId=" + ddlCityID + "&fromDate=" + fDate + "&toDate=" + tDate + "&pickupTypeId=" + ptID + "&statusID=" + statusId;
+        $('#tblCallPickupData').DataTable({
+            "ordering": false,
+            "pageLength": 25,
+           // dom: 'Bfrtip',"buttons": [ 'excel'],
+            ajax: {
+                url: "@Url.Action("GetCallPickupData", "OnCall")" + "?" + param,
+                dataSrc: ''
+            },
+
+            destroy: true,
+            fnClearTable: true,
+         columns: [
+             { data: 'id'},
+             { data: 'ClientId', "visible": false, "searchable": false },
+             { data: 'ClientName' },
+             { data: 'CP_Name', "visible": false, "searchable": false},
+             { data: 'CP_Cell' },
+             { data: 'Address' },
+             { data: 'ShipmentType' },
+             { data: 'Vehicle_Type' },
+             { data: 'start_time' },
+             { data: 'end_time' },
+             { data: 'PStatus' },
+             { data: 'Reason' },
+             {
+                 "render": function (data, type, item, meta)
+                 {
+                    // return "<button type='button' class='btn  button-bg clsEdit'  id='" + item.id + "' href=''   value='Edit' title='Edit'><i class='fa fa-pencil fa-pencil-alt'></i></button>";
+                     
+                     var btnString = '';
+                     if (item.PStatus != "Picked") {
+                         btnString = "<button type='button' class='btn  button-bg clsEdit'  id='" + item.id + "' href=''   value='Edit' title='Edit'><i class='fa fa-pencil fa-pencil-alt'></i></button>";
+                     }
+                     else {
+                         btnString = "";
+                     }
+                     return btnString;
+
+                 }
+             }
+
+
+            ]
+        });
+
+
+
+
+
+
+
+
+        //actionName = "/GetCallPickupData";
+        //ControllerName = "/OnCall";
+        //areaName = "";
+        //var param = "cityId=" + ddlCityID + "&fromDate=" + fDate + "&toDate=" + tDate + "&pickupTypeId=" + ptID;
+        //GetData(areaName, ControllerName, actionName, param, CallBackGetCallData, undefined, 'json', true);
+    }
+
+
+</script>
+
+
+
+
+
+
+
+
+
+
+
+

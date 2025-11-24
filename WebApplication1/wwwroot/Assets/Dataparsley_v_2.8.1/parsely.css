@@ -1,0 +1,61 @@
+﻿
+
+.parsley-errors-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: #ff5757 !important;
+    font-size:14px;
+}
+
+
+.parsley-success {
+    border-color: #77e038 !important;
+}
+
+.parsley-error {
+    border-color: #e03838 !important;
+}
+
+.has-error .help-block,
+.text-danger,
+.font-red,
+.parsley-required {
+    color: #ff5757 !important;
+}
+
+.alert-success a,
+.alert-success,
+.parsley-success {
+    color: #1e620f;
+    border-color: #7cd362;
+    background: #d3ffc6;
+}
+
+.parsley-success {
+    background: #fff;
+}
+
+.parsley-error + ul + span {
+    border: 1px solid !important;
+    border-color: #e03838 !important;
+    border-radius: .25rem;
+}
+
+.parsley-error + span {
+    border: 1px solid !important;
+    border-color: #e03838 !important;
+    border-radius: .25rem;
+}
+
+.parsley-success + ul + span {
+    border: 1px solid !important;
+    border-color: #77e038 !important;
+    border-radius: .25rem;
+}
+
+.parsley-success + span {
+    border: 1px solid !important;
+    border-color: #77e038 !important;
+    border-radius: .25rem;
+}
